@@ -1,0 +1,2 @@
+import tseslint from 'typescript-eslint';
+export default tseslint.config({ignores:['dist/**','server-build/**','node_modules/**','referencias/**','package-lock.json']},...tseslint.configs.recommended,{files:['api/handler.js'],languageOptions:{globals:{URL:'readonly'}}},{files:['**/*.{ts,tsx}'],rules:{'@typescript-eslint/no-explicit-any':'error','@typescript-eslint/no-unused-vars':['error',{argsIgnorePattern:'^_'}]}});

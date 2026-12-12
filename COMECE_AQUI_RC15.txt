@@ -1,0 +1,63 @@
+BARBEROS RC15 — REVISÃO DE CACHE AMPLIADO (~2 GB)
+
+Leia primeiro docs/RC15/REVISAO_CACHE_2GB.md.
+Esta revisão não foi publicada. Os testes da candidata original
+não substituem a homologação desta revisão.
+
+BARBEROS V1.0 RC15 — CANDIDATA PARA REVISÃO
+
+Esta pasta contém o projeto completo, as quatro migrations novas, os testes
+e os relatórios. A versão que está publicada continua na RC14.
+
+A branch da RC15 está preparada localmente. O envio ao GitHub e o PR foram
+bloqueados pela revisão automática e precisam de autorização específica.
+O ZIP contém o código completo, independentemente dessa publicação.
+
+TESTAR A DEMO NO WINDOWS
+
+1. Extraia o ZIP em uma pasta nova.
+2. Use Node.js 22.16 ou superior dentro da linha 22.
+3. Abra o PowerShell na pasta que contém package.json.
+4. Execute um comando por vez:
+
+   npm.cmd ci
+   npm.cmd run demo:rc15
+
+5. Aguarde aparecer LOCAL_FIXTURE_READY.
+6. Abra http://127.0.0.1:5173 no navegador.
+
+Proprietário: owner-a@example.invalid
+Barbeiro: barber-a@example.invalid
+Super Admin: admin@example.invalid
+Senha fictícia das três contas: TesteRC15!2026
+
+Os dados e documentos desta demo são fictícios. O Supabase Auth é simulado;
+a interface, o backend e as funções/políticas SQL são os do projeto.
+Este comando não modifica o Supabase hospedado.
+
+Os três campos obrigatórios começam desmarcados. A opção adicional de cache
+privado é opcional. Para testar a economia depois de fechar e reabrir o
+navegador, permita o cache no seu dispositivo pessoal e mantenha o terminal
+da demo aberto. Fechar o terminal descarta os dados do banco de demonstração.
+Ao começar uma nova execução da demo, atualize as consultas ou use a limpeza
+de cache em Configurações > Privacidade para descartar snapshots anteriores.
+
+DOCUMENTAÇÃO ATUAL
+
+docs/RC15/ENTREGA_RC15.md
+docs/RC15/INSTALACAO_ATUALIZACAO_ROLLBACK.md
+docs/RC15/RESULTADOS_TESTES.md
+docs/RC15/ARMAZENAMENTO_E_SEGURANCA.md
+docs/RC15/BENCHMARK_LOCAL.md
+docs/RC15/REPOUSO_REAL.md
+
+ATUALIZAÇÃO DA INSTALAÇÃO REAL
+
+Não execute listas antigas de SQL pendente. Elas foram preservadas apenas
+como histórico. O guia RC15 reúne a ordem das quatro migrations novas,
+configuração do servidor, preparação jurídica, verificação e rollback.
+
+A atualização de produção depende da aprovação final solicitada no escopo,
+de backup restaurável e dos dados/documentos jurídicos verdadeiros. A primeira
+migration já bloqueia a falta de documentos, inclusive para a RC14; banco,
+código RC15 e configuração jurídica precisam entrar na mesma janela.

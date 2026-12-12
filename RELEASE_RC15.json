@@ -1,0 +1,64 @@
+{
+  "release": "1.0.0-rc.15-candidate",
+  "prepared_on": "2026-12-11",
+  "production_base_commit": "05aad95fc5abdf20cc4d64855ae8171dce3546e1",
+  "local_branch": null,
+  "package_lock_sha256": "d8056c230b4c8ed336aafab150257ff951aaa56edb90352f33f9b8392929f04e",
+  "github": {
+    "repository": "gtttech7-dev/BarberOS",
+    "backup_branch": "backup/pre-rc15-2026-12-11",
+    "rc15_branch_remote": false,
+    "rc15_commit_remote": false,
+    "pull_request_created": false,
+    "status": "Read-only verification: backup branch present, main/production still RC14; no new upload attempted in this review."
+  },
+  "production": {
+    "rc15_deployed": false,
+    "rc15_migrations_applied": false,
+    "final_approval_required": false,
+    "release_conditions_met": false,
+    "blockers": [
+      "full build and browser/SQL verification unavailable",
+      "no published legal documents or complete identity",
+      "restorable database and Storage backup not verified"
+    ]
+  },
+  "new_migrations": [
+    "20261211010000_rc15_security_cache.sql",
+    "20261211020000_rc15_commercial.sql",
+    "20261211030000_rc15_experience.sql",
+    "20261211040000_rc15_customer_pages.sql"
+  ],
+  "reports": "docs/RC15/ENTREGA_RC15.md",
+  "tests": "docs/RC15/RESULTADOS_TESTES.md",
+  "demo": "COMECE_AQUI_RC15.txt",
+  "original_candidate": {
+    "implementation_commit": "992d86faab10ff7e6a33229c540f82d3792cf4e5",
+    "runtime_snapshot_sha256": "c030ac9d777e9a3e2e8e7c4db9727e9819483bb2e9ef1adb5d63e703d3c835fe"
+  },
+  "revision": "cache-expanded-2gb",
+  "implementation_commit": null,
+  "cache_expanded": {
+    "ram_mib": 40,
+    "private_account_mib": 750,
+    "private_global_mib": 1200,
+    "static_mib": 500,
+    "public_catalog_mib": 200,
+    "estimated_total_bytes": 1992294400,
+    "mandatory_technical_acknowledgement": true,
+    "private_opt_in": true,
+    "shared_retention": false,
+    "low_space_blocking": false,
+    "dynamic_admin_cache_limits": false
+  },
+  "verification": {
+    "node_tests_passed": 268,
+    "node_tests_failed": 0,
+    "isolated_cache_typecheck": "passed",
+    "tsx_syntax": "passed",
+    "full_build": "not run: dependencies unavailable",
+    "sql": "not run",
+    "browser": "blocked: local HTTP navigation disallowed"
+  },
+  "revision_report": "docs/RC15/REVISAO_CACHE_2GB.md"
+}

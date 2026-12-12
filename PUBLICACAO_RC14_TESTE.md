@@ -1,0 +1,2 @@
+# RC14 — publicação de teste autorizada
+Migration 20261209213841 aplicada ao banco existente em 09/12/2026; 44 agendamentos, 4 unidades e 15 usuários preservados. RPC ativada por padrão em produção Vercel; RC14_CONTEXT_RPC=0 retorna ao caminho legado. Não reaplicar a migration. Backup de código: backup/pre-rc14-2026-12-09. Backup integral do banco indisponível. RC14 ainda é candidata; build completo, navegador e Super Admin não homologados. Rollback de código para 80d6f7a; os objetos SQL novos são aditivos e podem permanecer inativos. Não resetar banco.

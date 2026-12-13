@@ -1,0 +1,11 @@
+begin;
+set local lock_timeout = '3s';
+set local statement_timeout = '30s';
+create index if not exists rc3_appointment_services_service_idx on public.appointment_services(service_id);
+create index if not exists rc3_appointment_history_idx on public.appointment_status_history(appointment_id, created_at desc);
+create index if not exists rc3_stock_moves_unit_date_idx on public.tenant_stock_moves(unit_id, created_at desc);
+create index if not exists rc3_expenses_unit_paid_idx on public.tenant_expenses(unit_id, paid_on) where paid_on is not null;
+create index if not exists rc3_sale_items_product_idx on public.tenant_sale_items(product_id);
+create index if not exists rc3_commission_events_appointment_idx on public.tenant_commission_events(appointment_id);
+create index if not exists rc3_commission_events_sale_idx on public.tenant_commission_events(sale_id);
+commit;

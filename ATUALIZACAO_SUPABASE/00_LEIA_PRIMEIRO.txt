@@ -1,0 +1,16 @@
+AVISO DA RC15 — DIRETÓRIO HISTÓRICO
+
+Não execute a lista antiga abaixo no banco atual. Leia docs/RC15/INSTALACAO_ATUALIZACAO_ROLLBACK.md. A RC14 consolidada já está instalada; somente as quatro migrations 20261211... pertencem a esta atualização e exigem aprovação final antes da aplicação em produção. O conteúdo anterior foi preservado para consulta histórica.
+
+BARBEROS RC12.3 — ATUALIZAÇÃO DO BANCO
+Consulta realizada em 04/12/2026 ao projeto BarberOS. Os principais objetos de 051–057 estão presentes; não repita migrations 001–057. O histórico remoto não registra todas as instalações manuais. Nenhum dado ou DDL remoto foi modificado nesta rodada.
+
+Somente estas duas migrations estão pendentes:
+01_20261204005800_rc123_staff_week.sql — jornada inicial por dia e unidade; validação e cadastro transacional.
+02_20261204005900_rc123_receipts.sql — numeração persistente e consulta autorizada dos comprovantes.
+
+Antes de executar no projeto em uso, faça backup e homologue em banco descartável com a estrutura atual. Execute os arquivos completos em ordem, uma vez cada. Se ocorrer erro, interrompa; não pule a migration. Não execute simultaneamente com a versão anterior em uso. Após aplicar, recarregue o cache de esquema se necessário e valide com usuários de teste autorizados. Nunca use credenciais do FixFlowOS. Os SQL históricos estão em supabase/migrations e não são uma lista de tarefas pendentes.
+
+As duas novas migrations não foram executadas remotamente nesta rodada. Não há aprovação da integração SQL nem do cadastro autenticado real.
+
+Os SQL executáveis estão exclusivamente em SQL_PENDENTES/.

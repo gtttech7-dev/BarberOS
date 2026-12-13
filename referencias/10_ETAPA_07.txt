@@ -1,0 +1,5 @@
+Inicie a etapa 07 — Complementos.
+
+Implemente relatórios, rankings, metas, exportações PDF/Excel/dados, recibos, diário auditável, notificações configuráveis e som/push quando suportado, onboarding, configurações, preferências e PWA instalável. Complete dashboard e responsividade. Prepare interfaces internas/eventos para futura automação WhatsApp sem chatbot ou botões vazios.
+
+Consulte REQUIREMENTS.md, ARCHITECTURE.md, DATABASE.md, ROADMAP.md e PROGRESS.md e o código existente. Preserve todas as funcionalidades anteriores. Implemente somente esta etapa, execute testes disponíveis, atualize documentação e informe arquivos alterados, resultados reais e pendências. Se faltar infraestrutura, documente os passos manuais; não invente resultados. Não avance sem minha autorização.

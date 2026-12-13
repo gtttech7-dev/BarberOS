@@ -1,0 +1,5 @@
+AVISO DA RC15 — DIRETÓRIO HISTÓRICO
+
+Não execute a lista antiga abaixo no banco atual. Leia docs/RC15/INSTALACAO_ATUALIZACAO_ROLLBACK.md. A RC14 consolidada já está instalada; somente as quatro migrations 20261211... pertencem a esta atualização e exigem aprovação final antes da aplicação em produção. O conteúdo anterior foi preservado para consulta histórica.
+
+Consulte SQL_PENDENTES/00_LEIA_PRIMEIRO.txt. Apenas migrations 058 e 059.

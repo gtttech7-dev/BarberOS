@@ -1,0 +1,27 @@
+BARBEROS — GUIA DE ENVIO PARA A IA
+
+Use uma única pasta/repositório de desenvolvimento. Não envie o ZIP inteiro como um único pedido de implementação. Extraia este pacote.
+
+MENSAGEM 1 — PLANEJAMENTO
+Anexe 01_REQUISITOS.md, 02_REFERENCIA_AGENDAMENTO.png e sua cópia do FixFlowOS V7.5 SEM segredos. Cole o conteúdo de 03_MENSAGEM_PLANEJAMENTO.txt. Aguarde a resposta e confira o plano. Não autorize código ainda.
+ATENÇÃO: o RAR original não está incluído neste kit porque contém .env. Extraia-o, remova .env reais, chaves, tokens, senhas, dados de clientes, node_modules, dist e .git; compacte novamente. Preserve src, documentação, SQL, testes e exemplos de ambiente sem valores reais. Se houver dúvida sobre exposição anterior de segredos, rotacione-os.
+
+MENSAGEM 2 — FUNDAÇÃO: cole 04_ETAPA_01.txt.
+MENSAGEM 3 — REVISÃO: cole 12_REVISAO.txt. Valide, teste e salve um commit.
+MENSAGEM 4 — ADMINISTRAÇÃO: cole 05_ETAPA_02.txt.
+MENSAGEM 5 — REVISÃO: cole 12_REVISAO.txt. Valide e salve um commit.
+MENSAGEM 6 — OPERAÇÃO: cole 06_ETAPA_03.txt.
+MENSAGEM 7 — REVISÃO: cole 12_REVISAO.txt.
+MENSAGEM 8 — SITE PÚBLICO: cole 07_ETAPA_04.txt e anexe novamente a imagem 02 se necessário.
+MENSAGEM 9 — REVISÃO: cole 12_REVISAO.txt.
+MENSAGEM 10 — FINANCEIRO: cole 08_ETAPA_05.txt.
+MENSAGEM 11 — REVISÃO: cole 12_REVISAO.txt.
+MENSAGEM 12 — RELACIONAMENTO: cole 09_ETAPA_06.txt.
+MENSAGEM 13 — REVISÃO: cole 12_REVISAO.txt.
+MENSAGEM 14 — COMPLEMENTOS: cole 10_ETAPA_07.txt.
+MENSAGEM 15 — REVISÃO: cole 12_REVISAO.txt.
+MENSAGEM 16 — HOMOLOGAÇÃO: cole 11_ETAPA_08.txt.
+MENSAGEM 17 — ENTREGA: cole 13_ENTREGA.txt.
+
+Não avance se houver erros críticos. Se a IA perder contexto, reenvie REQUIREMENTS.md, ARCHITECTURE.md, DATABASE.md, ROADMAP.md e PROGRESS.md do repositório, além do comando da etapa atual. Não recomece do zero. Se usar outra conversa, forneça também o código mais recente ou acesso ao repositório.
+O arquivo 01 consolida os requisitos discutidos, não é código executável. O kit não contém o sistema implementado. A automação WhatsApp fica para V1.1.

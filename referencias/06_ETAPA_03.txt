@@ -1,0 +1,5 @@
+Inicie a etapa 03 — Operação principal.
+
+Implemente catálogo, duração individual, horários, pausas, folgas, bloqueios, disponibilidade, agenda diária/semanal/mensal/lista/linha do tempo por profissional, agendamento interno, Kanban, fila, atendimento rápido e clientes separados por origem. Implemente prevenção atômica de conflitos inclusive entre unidades. Separe status operacional e financeiro; prepare integração real de pagamento para etapa 05 sem simular recebimento. Teste concorrência.
+
+Consulte REQUIREMENTS.md, ARCHITECTURE.md, DATABASE.md, ROADMAP.md e PROGRESS.md e o código existente. Preserve todas as funcionalidades anteriores. Implemente somente esta etapa, execute testes disponíveis, atualize documentação e informe arquivos alterados, resultados reais e pendências. Se faltar infraestrutura, documente os passos manuais; não invente resultados. Não avance sem minha autorização.

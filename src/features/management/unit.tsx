@@ -1,0 +1,6 @@
+import {setQueryUnit} from '../../lib/query-cache';
+import {createContext,useContext,useState,useCallback,type ReactNode} from 'react';import {useAuth} from '../auth/session';
+const UnitContext=createContext<{id:string|null;setId:(id:string)=>void}|null>(null);
+export function UnitProvider({children}:{children:ReactNode}){const [id,setSelected]=useState<string|null>(null);const setId=useCallback((next:string)=>{setQueryUnit(next);setSelected(next)},[]);return <UnitContext.Provider value={{id,setId}}>{children}</UnitContext.Provider>}
+export function useUnit(){const value=useContext(UnitContext);const {session}=useAuth();const units=session?.context.units??[];const multiunit=session?.context.organization?.multiunit_enabled??units.length>1;const id=multiunit&&value?.id===''&&units.length>1?'':units.some(u=>u.id===value?.id)?value!.id!:(units.find(u=>u.is_primary)?.id??units[0]?.id??'');return {multiunit,id,unit:units.find(u=>u.id===id),units,setId:value?.setId??(()=>{})};}
+export function UnitSelector(){const {id,units,setId,multiunit}=useUnit();if(!multiunit||units.length<=1)return null;return <select className="unit-select" aria-label="Unidade ativa" value={id} onChange={e=>setId(e.target.value)}><option value="">Todas as unidades</option>{units.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select>}

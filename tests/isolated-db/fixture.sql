@@ -1,0 +1,76 @@
+-- SYNTHETIC TEST DATA: use only through this local PGlite harness. Never apply to hosted Supabase.
+-- The in-memory fixture is committed for browser exercises and discarded when the process stops.
+begin;
+insert into auth.users(id,aud,role,email,email_confirmed_at,created_at,updated_at) values
+ ('10000000-0000-0000-0000-000000000001','authenticated','authenticated','owner-a@example.invalid',now(),now(),now()),
+ ('10000000-0000-0000-0000-000000000002','authenticated','authenticated','manager-a@example.invalid',now(),now(),now()),
+ ('10000000-0000-0000-0000-000000000003','authenticated','authenticated','barber-a@example.invalid',now(),now(),now()),
+ ('10000000-0000-0000-0000-000000000004','authenticated','authenticated','reception-b@example.invalid',now(),now(),now()),
+ ('10000000-0000-0000-0000-000000000005','authenticated','authenticated','admin@example.invalid',now(),now(),now()),
+ ('10000000-0000-0000-0000-000000000006','authenticated','authenticated','owner-b@example.invalid',now(),now(),now());
+insert into auth.sessions(id,user_id,created_at,updated_at) select ('20000000-0000-0000-0000-'||right(id::text,12))::uuid,id,now(),now() from auth.users where id::text like '10000000-0000-0000-0000-00000000000%';
+insert into public.profiles(id,display_name) select id,email from auth.users where id::text like '10000000-0000-0000-0000-00000000000%';
+insert into public.platform_admins(user_id) values('10000000-0000-0000-0000-000000000005');
+insert into public.organizations(id,name,multiunit_enabled) values('30000000-0000-0000-0000-000000000001','Org A',true),('30000000-0000-0000-0000-000000000002','Org B',false);
+insert into public.plans(id,name,months,price_cents,unit_limit,staff_limit) values('90000000-0000-0000-0000-000000000001','Fixture isolation',1,0,10,10);
+insert into public.saas_subscriptions(organization_id,plan_id,months,price_cents,unit_limit,staff_limit,starts_on,due_on) select id,'90000000-0000-0000-0000-000000000001',1,0,10,10,current_date,current_date+30 from public.organizations where id::text like '30000000-0000-0000-0000-00000000000%';
+insert into public.barbershops(id,organization_id,name,slug) values ('40000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','A1','test-a1'),('40000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000001','A2','test-a2'),('40000000-0000-0000-0000-000000000003','30000000-0000-0000-0000-000000000002','B1','test-b1');
+insert into public.memberships(id,organization_id,user_id,role) values
+ ('50000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','owner'),
+ ('50000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000002','manager'),
+ ('50000000-0000-0000-0000-000000000003','30000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000003','barber'),
+ ('50000000-0000-0000-0000-000000000004','30000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000004','receptionist'),
+ ('50000000-0000-0000-0000-000000000006','30000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000006','owner');
+insert into public.unit_memberships(organization_id,membership_id,unit_id) values
+ ('30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000002','40000000-0000-0000-0000-000000000001'),
+ ('30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000003','40000000-0000-0000-0000-000000000001'),
+ ('30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000003','40000000-0000-0000-0000-000000000002'),
+ ('30000000-0000-0000-0000-000000000002','50000000-0000-0000-0000-000000000004','40000000-0000-0000-0000-000000000003');
+insert into public.permission_overrides(organization_id,membership_id,unit_id,permission,allowed) values('30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000003',null,'payments.receive',true),('30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000003','40000000-0000-0000-0000-000000000002','payments.receive',false);
+-- Synthetic local-only fixture. Never apply to a hosted Supabase project.
+update public.organizations set name=case id when '30000000-0000-0000-0000-000000000001' then 'Barbearia Teste A' else 'Barbearia Teste B' end;
+update public.profiles set display_name=case id when '10000000-0000-0000-0000-000000000001' then 'Proprietário Teste A' when '10000000-0000-0000-0000-000000000002' then 'Gerente Teste A' when '10000000-0000-0000-0000-000000000003' then 'Barbeiro Teste A' when '10000000-0000-0000-0000-000000000005' then 'Administrador Teste' else 'Usuário Teste B' end;
+update public.barbershops set name=case id when '40000000-0000-0000-0000-000000000001' then 'Unidade Principal A' when '40000000-0000-0000-0000-000000000002' then 'Unidade Secundária A' else 'Unidade Privada B' end,address='Endereço fictício para testes',opening_time='08:00',closing_time='20:00',min_notice=0,is_primary=id in('40000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000003');
+delete from public.working_hours;
+insert into public.working_hours(unit_id,professional_id,weekday,starts,ends) select u.unit_id,u.membership_id,g,'08:00','20:00' from public.unit_memberships u cross join generate_series(0,6) g;
+insert into public.working_hours(unit_id,professional_id,weekday,starts,ends) select b.id,m.id,g,'08:00','20:00' from public.memberships m join public.barbershops b on b.organization_id=m.organization_id cross join generate_series(0,6) g where m.role='owner';
+insert into public.services(id,organization_id,unit_id,name,price_cents,duration_minutes,category) values
+('60000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001','Corte de teste',4000,30,'Cortes'),
+('60000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001','Barba de teste',2500,30,'Barba'),
+('60000000-0000-0000-0000-000000000003','30000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001','Combo de teste',6000,60,'Combos'),
+('60000000-0000-0000-0000-000000000004','30000000-0000-0000-0000-000000000002','40000000-0000-0000-0000-000000000003','Serviço privado B',9000,30,'Privado');
+insert into public.professional_services(unit_id,service_id,professional_id) select s.unit_id,s.id,m.id from public.services s join public.memberships m on m.organization_id=s.organization_id where m.role in('owner','barber','manager');
+insert into public.customers(id,organization_id,unit_id,first_name,last_name,phone) values
+('71000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001','Cliente','Teste A','62990000001'),
+('71000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001','Cliente','Sem promoção','62990000002'),
+('71000000-0000-0000-0000-000000000003','30000000-0000-0000-0000-000000000002','40000000-0000-0000-0000-000000000003','Cliente','Privado B','62990000003');
+insert into public.tenant_contact_preferences(unit_id,customer_id,allowed) values('40000000-0000-0000-0000-000000000001','71000000-0000-0000-0000-000000000001',true),('40000000-0000-0000-0000-000000000001','71000000-0000-0000-0000-000000000002',false);
+insert into public.appointments(id,organization_id,unit_id,professional_id,customer_id,starts_at,ends_at,price_cents,covered_cents,status,origin,request_id,created_by)
+select ('81000000-0000-0000-0000-'||lpad(n::text,12,'0'))::uuid,'30000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000003','71000000-0000-0000-0000-000000000001',
+(((now() at time zone 'America/Sao_Paulo')::date+day_offset)+make_time(hour_of_day,0,0)) at time zone 'America/Sao_Paulo',
+(((now() at time zone 'America/Sao_Paulo')::date+day_offset)+make_time(hour_of_day,0,0)+interval '30 minutes') at time zone 'America/Sao_Paulo',price,covered,status,'internal',gen_random_uuid(),'10000000-0000-0000-0000-000000000001'
+from(values(1,0,9,4000,0,'completed'),(2,0,10,6000,2000,'completed'),(3,1,9,4000,0,'scheduled'),(4,1,10,4000,0,'cancelled'),(5,1,11,4000,0,'no_show'),(6,1,12,2500,500,'scheduled'),(7,-1,11,4000,0,'completed'),(8,1,13,4000,0,'scheduled')) v(n,day_offset,hour_of_day,price,covered,status);
+insert into public.appointment_services(appointment_id,service_id,name,price_cents,duration_minutes)
+select a.id,s.id,s.name,a.price_cents::int,30 from public.appointments a join public.services s on s.id=case when a.id='81000000-0000-0000-0000-000000000002' then '60000000-0000-0000-0000-000000000003'::uuid when a.id='81000000-0000-0000-0000-000000000006' then '60000000-0000-0000-0000-000000000002'::uuid else '60000000-0000-0000-0000-000000000001'::uuid end where a.id<>'81000000-0000-0000-0000-000000000008';
+insert into public.attendances(appointment_id,unit_id,operational_status,financial_status,started_at,finished_at) select id,unit_id,status,case when id='81000000-0000-0000-0000-000000000001' then 'paid' else 'partial' end,starts_at,ends_at from public.appointments where status='completed';
+insert into public.appointments(id,organization_id,unit_id,professional_id,customer_id,starts_at,ends_at,price_cents,status,origin,request_id) values
+('81000000-0000-0000-0000-000000000009','30000000-0000-0000-0000-000000000002','40000000-0000-0000-0000-000000000003','50000000-0000-0000-0000-000000000006','71000000-0000-0000-0000-000000000003',now()+interval '1 day',now()+interval '1 day 30 minutes',9000,'scheduled','internal',gen_random_uuid());
+insert into public.tenant_products(id,unit_id,name,category,price_cents,cost_cents,quantity,minimum) values('72000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001','Pomada de teste','Finalizadores',2500,1000,17,2);
+insert into public.tenant_sales(id,unit_id,customer_id,request_id,total_cents,discount_cents,actor_id,created_at) select ('82000000-0000-0000-0000-'||lpad(n::text,12,'0'))::uuid,'40000000-0000-0000-0000-000000000001','71000000-0000-0000-0000-000000000001',gen_random_uuid(),amount,discount,'10000000-0000-0000-0000-000000000001',now()+make_interval(days=>day_offset) from(values(1,2500,0,0),(2,4500,500,0),(3,2500,0,-1)) v(n,amount,discount,day_offset);
+insert into public.tenant_sale_items(sale_id,product_id,name,quantity,price_cents,cost_cents,total_cents) select id,'72000000-0000-0000-0000-000000000001','Pomada de teste',case when total_cents=4500 then 2 else 1 end,2500,1000,case when total_cents=4500 then 5000 else 2500 end from public.tenant_sales;
+insert into public.tenant_stock_moves(unit_id,product_id,request_id,delta,reason,actor_id) values('40000000-0000-0000-0000-000000000001','72000000-0000-0000-0000-000000000001',gen_random_uuid(),20,'Estoque inicial','10000000-0000-0000-0000-000000000001'),('40000000-0000-0000-0000-000000000001','72000000-0000-0000-0000-000000000001',gen_random_uuid(),-1,'Venda 82000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001'),('40000000-0000-0000-0000-000000000001','72000000-0000-0000-0000-000000000001',gen_random_uuid(),-2,'Venda 82000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001');
+-- Synthetic legacy prepayment: current receipt writes require a completed appointment.
+update public.appointments set status='completed' where id='81000000-0000-0000-0000-000000000003';
+insert into public.tenant_receipts(id,unit_id,appointment_id,sale_id,request_id,method,amount_cents,actor_id,received_at,reversed_at,reversed_by,reversal_reason)
+select ('83000000-0000-0000-0000-'||lpad(n::text,12,'0'))::uuid,'40000000-0000-0000-0000-000000000001',case when apt is not null then ('81000000-0000-0000-0000-'||lpad(apt::text,12,'0'))::uuid end,case when sale is not null then ('82000000-0000-0000-0000-'||lpad(sale::text,12,'0'))::uuid end,gen_random_uuid(),method,amount,'10000000-0000-0000-0000-000000000001',now()+make_interval(days=>offset_day),case when reversed then now() end,case when reversed then '10000000-0000-0000-0000-000000000001'::uuid end,case when reversed then 'Estorno de teste' end
+from(values(1,1,null,1500,'pix',0,false),(2,1,null,2500,'credito',0,false),(3,2,null,2000,'pix',0,false),(4,3,null,1000,'pix',0,false),(5,null,1,2500,'pix',0,false),(6,null,2,2500,'dinheiro',0,false),(7,null,3,2500,'credito',-1,true)) v(n,apt,sale,amount,method,offset_day,reversed);
+update public.appointments set status='scheduled' where id='81000000-0000-0000-0000-000000000003';
+insert into public.tenant_expenses(id,unit_id,request_id,description,amount_cents,due_on,paid_on,payment_method,actor_id) values
+('84000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001',gen_random_uuid(),'Material de teste pago',1000,(now() at time zone 'America/Sao_Paulo')::date,(now() at time zone 'America/Sao_Paulo')::date,'pix','10000000-0000-0000-0000-000000000001'),
+('84000000-0000-0000-0000-000000000002','40000000-0000-0000-0000-000000000001',gen_random_uuid(),'Conta de teste pendente',500,(now() at time zone 'America/Sao_Paulo')::date+1,null,null,'10000000-0000-0000-0000-000000000001');
+insert into public.tenant_cash_sessions(id,unit_id,opened_at,opened_by,initial_cents,closed_at,closed_by,counted_cents,expected_cents) values('85000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001',now()-interval '1 hour','10000000-0000-0000-0000-000000000001',10000,now(),'10000000-0000-0000-0000-000000000001',12900,13000);
+insert into public.tenant_cash_moves(unit_id,session_id,request_id,kind,amount_cents,receipt_id,actor_id) values('40000000-0000-0000-0000-000000000001','85000000-0000-0000-0000-000000000001',gen_random_uuid(),'supply',1000,null,'10000000-0000-0000-0000-000000000001'),('40000000-0000-0000-0000-000000000001','85000000-0000-0000-0000-000000000001',gen_random_uuid(),'withdrawal',-500,null,'10000000-0000-0000-0000-000000000001'),('40000000-0000-0000-0000-000000000001','85000000-0000-0000-0000-000000000001',gen_random_uuid(),'receipt',2500,'83000000-0000-0000-0000-000000000006','10000000-0000-0000-0000-000000000001');
+insert into public.public_pages(unit_id,draft,published,published_at) values('40000000-0000-0000-0000-000000000001','{"hero_title":"Corte certo, do seu jeito","description":"Página com dados sintéticos para homologação local."}','{"hero_title":"Corte certo, do seu jeito","description":"Página com dados sintéticos para homologação local."}',now()) on conflict(unit_id) do update set draft=excluded.draft,published=excluded.published,published_at=excluded.published_at;
+update public.legal_identity set legal_name='Responsável fictício de teste',document_number='00000000000000',address='Endereço fictício de teste',privacy_contact='privacy@example.invalid',support_contact='support@example.invalid';
+insert into public.legal_documents(id,kind,version,content,effective_on,published_at,requires_ack,created_by) select ('86000000-0000-0000-0000-'||lpad(n::text,12,'0'))::uuid,kind,'rc15-fixture-1','Documento fictício exclusivo para testes locais de aceite, privacidade e armazenamento. Nenhum dado real ou declaração jurídica de produção.',current_date,now(),true,'10000000-0000-0000-0000-000000000005' from(values(1,'terms'),(2,'privacy'),(3,'cookies')) v(n,kind);
+commit;

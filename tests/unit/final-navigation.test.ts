@@ -1,0 +1,10 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {normalizeSearch,searchMatches,visiblePins,movePin,defaultShortcuts} from '../../shared/navigation.ts';
+import {formatMessage,roleWidgets} from '../../shared/dashboard.ts';
+import {cents} from '../../shared/br.ts';
+test('busca local ignora acentos e encontra ações por sinônimos',()=>{assert.equal(normalizeSearch('Comissões'),'comissoes');assert.equal(searchMatches('/app/servicos','Serviços','Cadastrar corte'),true);assert.equal(searchMatches('/app/financeiro','Financeiro','Abrir caixa'),true);assert.equal(searchMatches('/app/clientes','Clientes','ver comissões'),false)});
+test('favoritos não concedem módulos nem repetem atalhos',()=>assert.deepEqual(visiblePins(['/app','/app/equipe','/app','/app/agenda'],['/app','/app/agenda']),['/app','/app/agenda']));
+test('ordem de atalhos e limites da reordenação',()=>{assert.deepEqual(defaultShortcuts.slice(0,3),['/app','/app/pdv','/app/agenda']);assert.deepEqual(movePin(['a','b'],'b',-1),['b','a']);assert.deepEqual(movePin(['a','b'],'a',-1),['a','b'])});
+test('painel do proprietário começa por faturamento e barbeiro por atendimento próprio',()=>{assert.equal(roleWidgets.owner?.[0],'faturamento_mes');assert.equal(roleWidgets.barber?.[0],'cortes_mes');assert.ok(!roleWidgets.barber?.includes('faturamento_mes'))});
+test('mensagem usa somente variáveis autorizadas e reais',()=>{assert.equal(formatMessage('Olá, {nome}. Total {cortes_mes}.',{nome:'Teste',cortes_mes:3}),'Olá, Teste. Total 3.');assert.equal(formatMessage('{faturamento_mes}',{cortes_mes:3}),null);assert.equal(formatMessage('{secreto}',{secreto:123}),null);assert.equal(formatMessage('{comissoes_pendentes}',{comissoes_pendentes:null}),null)});
+test('moeda brasileira conserva centavos',()=>{assert.equal(cents('35'),3500);assert.equal(cents('35,50'),3550);assert.equal(cents('R$ 1.500,00'),150000);assert.throws(()=>cents(''))});

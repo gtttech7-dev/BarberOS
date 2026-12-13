@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {settings} from '../../server/integrations/supabase.ts';
+import {handle} from '../../server/http/router.ts';
+const env={SUPABASE_URL:'https://test.invalid',SUPABASE_PUBLISHABLE_KEY:'sb_publishable_test',APP_ORIGIN:'auto',VERCEL:'1',VERCEL_ENV:'production',VERCEL_PROJECT_PRODUCTION_URL:'barberos.example.invalid',VERCEL_URL:'deployment.example.invalid'};
+test('Vercel auto uses production domain, not deployment host',()=>assert.equal(settings(env).origin,'https://barberos.example.invalid'));
+test('preview auto uses preview deployment domain',()=>assert.equal(settings({...env,VERCEL_ENV:'preview'}).origin,'https://deployment.example.invalid'));
+test('auto fails without trusted Vercel metadata',()=>assert.throws(()=>settings({...env,VERCEL_PROJECT_PRODUCTION_URL:undefined}),/APP_ORIGIN/));
+test('explicit HTTPS origin overrides auto metadata',()=>assert.equal(settings({...env,APP_ORIGIN:'https://custom.example.invalid'}).origin,'https://custom.example.invalid'));
+test('wrong public key gives actionable error without disclosing value',()=>assert.throws(()=>settings({...env,SUPABASE_PUBLISHABLE_KEY:'sb_secret_fake'}),/SUPABASE_PUBLISHABLE_KEY.*pública/));
+test('unconfigured session still fails closed, healthy configuration without cookie returns 401',async()=>{const cfg=settings(env);const r=await handle(new Request(cfg.origin+'/api/v1/auth/session',{method:'POST',headers:{Origin:cfg.origin,'Content-Type':'application/json'},body:'{}'}),cfg,async()=>{throw new Error('must not call upstream')});assert.equal(r.status,401);});
+test('readiness response contains no keys or booking secret',async()=>{const cfg={...settings(env),adminKey:'sb_secret_fake',bookingSecret:'secret-test'};const r=await handle(new Request(cfg.origin+'/api/v1/ready'),cfg);assert.equal(r.status,200);const body=await r.text();assert.doesNotMatch(body,/sb_publishable|sb_secret|secret-test/);assert.match(body,/basic-valid/);});

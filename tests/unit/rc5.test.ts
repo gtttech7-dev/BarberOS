@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {eligibleServices,commissionMode,normalizeCommission} from '../../shared/operational.ts';
+import {normalizeStaffCompensation} from '../../shared/commission-config.ts';
+test('no individual service assignments: active internal catalog is available',()=>assert.deepEqual(eligibleServices([{id:'a',active:true},{id:'b',active:false}],[{professional_id:'other',service_id:'b'}],'own').map(x=>x.id),['a']));
+test('explicit assignments restrict internal catalog',()=>assert.deepEqual(eligibleServices([{id:'a',active:true},{id:'b',active:true}],[{professional_id:'own',service_id:'b'}],'own').map(x=>x.id),['b']));
+test('staff without compensation is valid',()=>assert.deepEqual(normalizeStaffCompensation({}),{percentage:0,fixed_cents:0,product_percentage:0,product_fixed_cents:0,salary_cents:0}));
+test('commission modes ignore stale hidden fields',()=>assert.deepEqual(normalizeStaffCompensation({service_mode:'percent',percentage:40,fixed_cents:500,product_mode:'fixed',product_percentage:90,product_fixed_cents:200}),{percentage:40,fixed_cents:0,product_percentage:0,product_fixed_cents:200,salary_cents:0}));
+test('no commission clears existing values explicitly',()=>assert.deepEqual(normalizeStaffCompensation({service_mode:'none',percentage:50,fixed_cents:500,product_mode:'none',product_fixed_cents:20}),normalizeStaffCompensation({})));
+test('invalid compensation is rejected before user provisioning',()=>{for(const p of [{percentage:101},{fixed_cents:-1},{percentage:30,fixed_cents:500},{product_fixed_cents:1.5},{salary_cents:'x'},{service_mode:'unsupported'}])assert.throws(()=>normalizeStaffCompensation(p))});
+test('display commission rule uses independent product mode',()=>{assert.equal(commissionMode({percentage:30,product_fixed_cents:500}), 'percent');assert.equal(commissionMode({percentage:30,product_fixed_cents:500},true),'fixed');assert.deepEqual(normalizeCommission({service_mode:'percent',percentage:35,fixed_cents:500,product_mode:'none',product_percentage:40}),{percentage:35,fixed_cents:0,product_percentage:0,product_fixed_cents:0,salary_cents:0})});

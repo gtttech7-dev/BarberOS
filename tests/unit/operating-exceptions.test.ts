@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {privateCommand,publicCommand} from '../../server/features/commands.ts';
+import {Supabase,type Settings} from '../../server/integrations/supabase.ts';import type {Context} from '../../shared/contracts.ts';
+const u='40000000-0000-0000-0000-000000000001', foreign='40000000-0000-0000-0000-000000000002', o='40000000-0000-0000-0000-000000000003',m='40000000-0000-0000-0000-000000000004';
+const cfg:Settings={url:'https://test.invalid',origin:'http://127.0.0.1:5173',key:'sb_publishable_test',adminKey:'sb_secret_test',bookingSecret:'x'.repeat(64)};
+const owner:Context={admin:false,user:{id:m,email:'owner@example.invalid'},profile:{id:m,display_name:'Dono',status:'active'},organization:{id:o,name:'Loja',status:'active'},membership:{id:m,organization_id:o,role:'owner',status:'active'},units:[{id:u,organization_id:o,name:'Unidade',slug:'loja',timezone:'America/Sao_Paulo',status:'active'}],overrides:[]};
+const never:typeof fetch=async()=>{throw Error('unexpected upstream call')};
+const req=new Request(cfg.origin);
+for(const action of ['exception_list','exception_preview','exception_save','exception_cancel','exception_delete']){
+ test(`${action}: denies foreign unit before SQL`,async()=>{await assert.rejects(privateCommand('oper',{action,p:{unit_id:foreign}},owner,new Supabase(cfg,never),'token',cfg,never),{status:403})});
+ test(`${action}: denies barber before SQL`,async()=>{const barber:Context={...owner,membership:{...owner.membership!,role:'barber'}};await assert.rejects(privateCommand('oper',{action,p:{unit_id:u}},barber,new Supabase(cfg,never),'token',cfg,never),{status:403})});
+ test(`${action}: routes owner to scoped RPC`,async()=>{const f:typeof fetch=async(input,init)=>{assert.match(String(input),/barberos_operating_exception$/);assert.deepEqual(JSON.parse(String(init?.body)),{action:action.slice(10),p:{unit_id:u}});assert.equal(new Headers(init?.headers).get('authorization'),'Bearer token');return Response.json({});};await privateCommand('oper',{action,p:{unit_id:u}},owner,new Supabase(cfg,f),'token',cfg,f)});
+}
+test('public notices validate date and slug before upstream',async()=>{for(const p of [{slug:'loja',day:'invalid'},{slug:'../loja',day:'2027-01-01'}])await assert.rejects(publicCommand({action:'exception_notices',p},req,cfg,never),{status:400})});
+test('public notices use server credential, rate guard and only slug/day',async()=>{const calls:string[]=[];const f:typeof fetch=async(input,init)=>{const url=String(input);calls.push(url);assert.equal(new Headers(init?.headers).get('apikey'),cfg.adminKey);if(url.endsWith('barberos_exception_notices'))assert.deepEqual(JSON.parse(String(init?.body)),{p:{slug:'loja',day:'2027-01-01'}});return Response.json([]);};await publicCommand({action:'exception_notices',p:{slug:'loja',day:'2027-01-01',unit_id:foreign,published:false}},req,cfg,f);assert.match(calls[0]!,/barberos_public_rate$/);assert.match(calls[1]!,/barberos_exception_notices$/)});

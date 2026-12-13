@@ -1,0 +1,5 @@
+export const publicHttps=(value:unknown)=>{try{const u=new URL(String(value));return u.protocol==='https:'&&!u.username&&!u.password?u.href:undefined}catch{return undefined}};
+export function publicLines(value:unknown){return String(value??'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}
+export function selectableService(serviceId:string,assignments:{service_id?:unknown;professional_id?:unknown}[],professionals:{id?:unknown}[]){return assignments.some(a=>a.service_id===serviceId&&professionals.some(p=>p.id===a.professional_id))}
+export function publicMap(address:string,location:unknown){return publicHttps(location)||(address.trim()?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(address.trim()):undefined)}
+export function publicManifest(slug:string){const start='/b/'+slug;return {id:start,name:'Agendamento — BarberOS',short_name:'Agendar',lang:'pt-BR',start_url:start,scope:'/',display:'standalone',background_color:'#0B1018',theme_color:'#0B1018',icons:[{src:'/icons/barber-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'/icons/barber-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]}}

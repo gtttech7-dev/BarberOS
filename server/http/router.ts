@@ -18,7 +18,7 @@ export async function handle(request:Request,config?:Settings,transport:typeof f
  let cookieConfig:Settings|undefined; let clearOnFailure=false; let rotated:AuthToken|undefined;
  try{
   const path=new URL(request.url).pathname.replace(/\/$/,''); const method=request.method;
-  if(path==='/api/v1/health'&&method==='GET')return json(200,{status:'ok',stage:7,release:'1.0.0-rc.15-candidate'},requestId);
+  if(path==='/api/v1/health'&&method==='GET')return json(200,{status:'ok',stage:7,release:'1.0.0-rc.15.1-candidate'},requestId);
   if(path==='/api/v1/ready'&&method==='GET'){const cfg=config??settings();return json(200,{status:'ok',configuration:'basic-valid',database:'not-tested',origin:cfg.origin},requestId);}
   const manifest=/^\/api\/v1\/public-manifest\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);if(manifest&&manifest[1]!.length<=80&&method==='GET')return new Response(JSON.stringify(publicManifest(manifest[1]!)),{headers:{'Content-Type':'application/manifest+json','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'}});
   const known=['/api/v1/auth/login','/api/v1/auth/session','/api/v1/auth/logout','/api/v1/auth/password','/api/v1/auth/email','/api/v1/me','/api/v1/organizations','/api/v1/units','/api/v1/admin/context','/api/v1/legal/public','/api/v1/legal/command'];

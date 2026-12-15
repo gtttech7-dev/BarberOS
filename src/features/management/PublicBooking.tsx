@@ -315,7 +315,7 @@ function BookingFlow({
     'public',
     'slots',
     { slug, professional_id: pro, service_ids: ids, day: date },
-    !preview && stage === 1 && !!pro && ids.length > 0 && validDate
+    !preview && stage >= 1 && !!pro && ids.length > 0 && validDate
   );
   const notices=useQuery<Row[]>('public','exception_notices',{slug,day:stage===0?today:date},!preview&&!!today&&(stage===0||validDate));
   const options = (slots.data ?? []).filter(
@@ -335,7 +335,7 @@ function BookingFlow({
   }
   async function confirm(e: FormEvent) {
     e.preventDefault();
-    if (preview || busy || !slot) return;
+    if (preview || busy || !slot || slots.loading || slots.error || !options.some(s=>s.status==='free'&&s.starts_at===slot)) {setError('Confira a disponibilidade do horário antes de confirmar.');return;}
     setError('');
     setBusy(true);
     try {
@@ -490,7 +490,7 @@ function BookingFlow({
                           'slot ' + (slot === s.starts_at ? 'chosen' : '')
                         }
                         aria-pressed={slot === s.starts_at}
-                        disabled={s.status !== 'free'}
+                        disabled={slots.loading || !!slots.error || s.status !== 'free'}
                         onClick={() => {
                           setSlot(str(s, 'starts_at'));
                           setRequestId(crypto.randomUUID());
@@ -633,7 +633,7 @@ function BookingFlow({
                   disabled={
                     stage === 0
                       ? !ids.length || !eligible.length
-                      : preview ||
+                      : preview || slots.loading || !!slots.error ||
                         !options.some(
                           (s) => s.status === 'free' && s.starts_at === slot
                         )
@@ -643,7 +643,7 @@ function BookingFlow({
                   Continuar <ChevronRight size={16} />
                 </Button>
               ) : (
-                <Button form="confirm-booking" type="submit" disabled={busy}>
+                <Button form="confirm-booking" type="submit" disabled={busy||slots.loading||!!slots.error||!options.some(s=>s.status==='free'&&s.starts_at===slot)}>
                   {busy ? 'Confirmando…' : 'Confirmar reserva'}
                 </Button>
               )}

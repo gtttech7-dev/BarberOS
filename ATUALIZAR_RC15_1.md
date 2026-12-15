@@ -1,0 +1,10 @@
+# Atualização RC15.1 — não publicar automaticamente
+
+1. Preserve a RC15 atualmente em produção e seu banco. Garanta backup restaurável do banco, Auth e Storage; não use reset.
+2. Em ambiente de desenvolvimento, com Node 22.16+ (linha 22), executar `npm ci`, `npm run check`, `npm run test:sql`, `npm run test:browser`, `npm run test:storage`, `npm run test:resilience`, `npm run test:dates` e `npm run test:access`. Não instalar dependências de versões diferentes arbitrariamente.
+3. Completar a matriz F01–F09 de `ENTREGA_RC15_1.md`, particularmente cancelamento integral de atendimento+produtos, cobertura/reversão real de assinatura, ranking/custos e interrupção do PDV. Conferir proteção multi-tenant e documento jurídico. Usar dados sintéticos ou transações reversíveis. Não considerar o teste aritmético como prova de lançamento real.
+4. Reconciliar as migrations do repositório hospedado com o histórico do Supabase. Não substituir versões aplicadas por arquivos históricos do ZIP. Apenas depois de validar a migration candidata, registrá-la com `supabase migration new rc151_commercial_repairs` ou usar `apply_migration`, preservando o timestamp que o servidor atribuir; sincronizar o SQL exato com GitHub. Não executar os arquivos em `SQL_PENDENTES` ou as migrations RC15 antigas novamente. A migration tem validação de anchors e transação única; caso falhe não forçar a execução.
+5. Conferir branch principal e ambiente Vercel; preparar commit e build em ambiente de testes sem expor produção. Só publicar depois dos testes e backup. Atualizar e validar API/health, autenticação, termos, agenda, financeiro, estoque, clube e isolamento. Conservar deploy anterior e logs.
+6. Rollback: não fazer reset de banco. Se a atualização já tiver sido publicada, voltar o código ao commit/deploy anterior somente após verificar compatibilidade do esquema e preparar SQL de reversão específico. O rollback de Vercel não desfaz transações SQL. Como nesta entrega nada foi aplicado permanentemente, não há alteração hospedada a desfazer.
+
+Este guia registra pré-requisitos, não afirma que estejam satisfeitos.

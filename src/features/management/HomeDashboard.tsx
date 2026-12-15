@@ -324,6 +324,7 @@ function HomeInner({
       )}
       {q.data && (
         <>
+          {m.agendamentos_hoje!=null&&m.agendamentos_pendentes!=null&&<p className="muted">Agendamentos de hoje: {String(m.agendamentos_hoje)} no total · {String(m.agendamentos_pendentes)} pendentes · {String(m.cortes_hoje)} concluídos · {String(m.agendamentos_cancelados)} cancelados · {String(m.agendamentos_faltas)} faltas.</p>}
           {main && (
             <section className="dashboard-overview">
               <article className="lead-metric">

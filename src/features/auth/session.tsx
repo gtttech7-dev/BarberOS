@@ -1,3 +1,4 @@
+import {clearPosDraft} from '../../lib/pos-draft';
 import {authorizeLocalCache,lockLocalCache,purgePrivateCache} from '../../lib/smart-local-storage';
 import {sessionCheckDue,setPerformanceMode} from '../../lib/cache-policy';
 import {clearPrivateDrafts} from '../../lib/onboarding-draft';
@@ -31,16 +32,16 @@ export function AuthProvider({children}:{children:ReactNode}){
     setQueryScope(JSON.stringify(r.context));setSession({context:r.context});setState('ready');setNotice('');
    }catch(e){
     if(!current())return;lockLocalCache();setQueryScope('');setSession(null);
-    if(e instanceof ApiError&&[401,403].includes(e.status)){signedOut.current=true;clearPrivateDrafts();setState('ready');if(e.status===403)setNotice(e.message);}
+    if(e instanceof ApiError&&[401,403].includes(e.status)){clearPosDraft();signedOut.current=true;clearPrivateDrafts();setState('ready');if(e.status===403)setNotice(e.message);}
     else{setState('unavailable');setNotice(e instanceof ApiError&&['CONFIGURATION','UPSTREAM','DATABASE_VERSION','ADMIN_CONFIG'].includes(e.code)?`${e.message} (${e.code}) Sua sessão não foi apagada.`:'Não foi possível validar o acesso. Sua sessão não foi apagada.');}
    }
   });
   refreshInFlight.current=request;
   return request.finally(()=>{if(refreshInFlight.current===request)refreshInFlight.current=null;});
  },[]);
- const clear=useCallback(()=>{authEpoch.current++;lockLocalCache(true);void purgePrivateCache();clearPrivateDrafts();markLogout(false);signedOut.current=true;setQueryScope('');setSession(null);setState('ready');channel.current?.postMessage('signed-out');},[]);
+ const clear=useCallback(()=>{clearPosDraft();authEpoch.current++;lockLocalCache(true);void purgePrivateCache();clearPrivateDrafts();markLogout(false);signedOut.current=true;setQueryScope('');setSession(null);setState('ready');channel.current?.postMessage('signed-out');},[]);
  async function login(email:string,password:string){
-  const intention=++authEpoch.current;
+  clearPosDraft();const intention=++authEpoch.current;
   return sessionLock(async()=>{
    if(intention!==authEpoch.current||pendingLogout())throw new ApiError(409,'A tentativa de acesso foi interrompida. Entre novamente.');
    const r=await api<LoginResult>('/auth/login',{email,password});
@@ -59,7 +60,7 @@ export function AuthProvider({children}:{children:ReactNode}){
   });
  }
  const logout=useCallback(async()=>{
-  authEpoch.current++;lockLocalCache(true);void purgePrivateCache();clearPrivateDrafts();signedOut.current=true;markLogout(true);setQueryScope('');setSession(null);setState('logoutPending');channel.current?.postMessage('logout-pending');
+  clearPosDraft();authEpoch.current++;lockLocalCache(true);void purgePrivateCache();clearPrivateDrafts();signedOut.current=true;markLogout(true);setQueryScope('');setSession(null);setState('logoutPending');channel.current?.postMessage('logout-pending');
   await sessionLock(async()=>{try{await api('/auth/logout',{});setNotice('');clear();}catch(e){if(e instanceof ApiError&&e.code==='LOGOUT_REVOCATION'){clear();setNotice(e.message);}else{lockLocalCache();setQueryScope('');setSession(null);setState('logoutPending');setNotice('Não foi possível comunicar com o servidor para encerrar a sessão. Tente novamente quando houver conexão.');}}});
  },[clear]);
  useEffect(()=>{
@@ -76,10 +77,10 @@ export function AuthProvider({children}:{children:ReactNode}){
   if(typeof BroadcastChannel!=='undefined'){
    const bc=new BroadcastChannel('barberos-session-events');channel.current=bc;
    bc.onmessage=e=>{
-    if(e.data==='signed-out'){authEpoch.current++;lockLocalCache();void purgePrivateCache();clearPrivateDrafts();markLogout(false);signedOut.current=true;setQueryScope('');setSession(null);setState('ready');}
-    else if(e.data==='logout-pending'){authEpoch.current++;lockLocalCache();clearPrivateDrafts();signedOut.current=true;markLogout(true);setQueryScope('');setSession(null);setState('logoutPending');}
+    if(e.data==='signed-out'){clearPosDraft();authEpoch.current++;lockLocalCache();void purgePrivateCache();clearPrivateDrafts();markLogout(false);signedOut.current=true;setQueryScope('');setSession(null);setState('ready');}
+    else if(e.data==='logout-pending'){clearPosDraft();authEpoch.current++;lockLocalCache();clearPrivateDrafts();signedOut.current=true;markLogout(true);setQueryScope('');setSession(null);setState('logoutPending');}
     else if(e.data==='signed-in'){
-     authEpoch.current++;markLogout(false);signedOut.current=false;lockLocalCache();setQueryScope('');setSession(null);setState('checking');
+     clearPosDraft();authEpoch.current++;markLogout(false);signedOut.current=false;lockLocalCache();setQueryScope('');setSession(null);setState('checking');
      const previous=refreshInFlight.current;
      if(previous)void previous.finally(()=>{if(mounted.current&&!signedOut.current)void refresh();});else void refresh();
     }

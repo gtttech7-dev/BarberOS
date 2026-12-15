@@ -1,6 +1,6 @@
 {
   "name": "barberos",
-  "version": "1.0.0-rc.15-candidate",
+  "version": "1.0.0-rc.15.1-candidate",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,7 +12,7 @@
     "build": "npm run verify:deploy && tsc --noEmit && npm run build:api && vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test tests/unit/permissions.test.ts tests/integration/api.test.ts tests/integration/session.test.ts tests/integration/recovery.test.mjs tests/integration/booking.test.ts tests/unit/br.test.ts tests/unit/query-cache.test.ts tests/integration/onboarding.test.ts tests/unit/rc2.test.ts tests/unit/rc2-continuation.test.ts tests/unit/final-navigation.test.ts tests/integration/legal.test.ts tests/unit/operational.test.ts tests/unit/rc5.test.ts tests/unit/rc6.test.ts tests/unit/rc7.test.ts tests/unit/rc8.test.ts tests/unit/rc9.test.ts tests/unit/rc10.test.ts tests/unit/rc11.test.ts tests/unit/rc12.test.ts tests/unit/rc121.test.ts tests/unit/rc122.test.ts tests/unit/rc123.test.ts tests/unit/operating-exceptions.test.ts tests/integration/deployment.test.ts tests/unit/rc14-economy.test.ts tests/integration/rc14-context.test.ts tests/unit/rc15-finance.test.ts tests/integration/rc15-commercial.test.ts tests/unit/rc15-experience.test.ts tests/unit/rc15-cache-security.test.ts tests/unit/rc15-expanded-budget.test.ts",
+    "test": "node --experimental-strip-types --test tests/unit/permissions.test.ts tests/integration/api.test.ts tests/integration/session.test.ts tests/integration/recovery.test.mjs tests/integration/booking.test.ts tests/unit/br.test.ts tests/unit/query-cache.test.ts tests/integration/onboarding.test.ts tests/unit/rc2.test.ts tests/unit/rc2-continuation.test.ts tests/unit/final-navigation.test.ts tests/integration/legal.test.ts tests/unit/operational.test.ts tests/unit/rc5.test.ts tests/unit/rc6.test.ts tests/unit/rc7.test.ts tests/unit/rc8.test.ts tests/unit/rc9.test.ts tests/unit/rc10.test.ts tests/unit/rc11.test.ts tests/unit/rc12.test.ts tests/unit/rc121.test.ts tests/unit/rc122.test.ts tests/unit/rc123.test.ts tests/unit/operating-exceptions.test.ts tests/integration/deployment.test.ts tests/unit/rc14-economy.test.ts tests/integration/rc14-context.test.ts tests/unit/rc15-finance.test.ts tests/integration/rc15-commercial.test.ts tests/unit/rc15-experience.test.ts tests/unit/rc15-cache-security.test.ts tests/unit/rc15-expanded-budget.test.ts tests/unit/rc151-regression.test.ts",
     "test:rls": "node scripts/test-rls.mjs",
     "verify:env": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/verify-env.ts",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",

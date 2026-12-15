@@ -1,6 +1,7 @@
 import {formatDateBR as brazilianDate} from './dates.ts';
 /** Internal operations use the unit catalog when no explicit assignments exist. Public booking stays explicitly assigned on the server. */
 export function eligibleServices<T extends {id?:unknown;active?:unknown}>(services:T[],links:{professional_id?:unknown;service_id?:unknown}[],professional:string){const own=links.filter(a=>a.professional_id===professional);return professional?services.filter(s=>s.active!==false&&(!own.length||own.some(a=>a.service_id===s.id))):[]}
+export function serviceSelectionForProfessional<T extends {id?:unknown;active?:unknown}>(selected:string[],services:T[],links:{professional_id?:unknown;service_id?:unknown}[],professional:string){const eligible=new Set(eligibleServices(services,links,professional).map(s=>String(s.id)));return {keep:selected.filter(id=>eligible.has(id)),remove:selected.filter(id=>!eligible.has(id))}}
 export function preferredProfessional(professionals:{id?:unknown;role?:unknown}[],own:string,preset=''){if(preset&&professionals.some(p=>p.id===preset))return preset;const ownPro=professionals.find(p=>p.id===own&&(p.role==='owner'||p.role==='barber'));return ownPro?String(ownPro.id):professionals.length===1?String(professionals[0]?.id??''):''}
 export function minuteTime(minute:number){return `${String(Math.floor(minute/60)).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`}
 export const formatDateBR=brazilianDate;

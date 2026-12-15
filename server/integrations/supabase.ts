@@ -21,7 +21,7 @@ export function settings(env:Record<string,string|undefined> = process.env):Sett
  if(key.split('.').length===3){try{if(JSON.parse(Buffer.from(key.split('.')[1]!, 'base64url').toString()).role!=='anon')throw new Error();}catch{return fail('SUPABASE_PUBLISHABLE_KEY inválida: use publishable ou anon.');}}
  if(!key.startsWith('sb_publishable_')&&key.split('.').length!==3)return fail('SUPABASE_PUBLISHABLE_KEY inválida: use publishable ou anon.');
  if(url.includes('SEU-PROJETO')||key.includes('SUBSTITUIR'))return fail('Substitua os valores de exemplo pelas variáveis reais do Supabase.');
- return {url,key,origin,adminKey:value('SUPABASE_ADMIN_KEY'),bookingSecret:value('BOOKING_SECRET'),legalGate:true,contextRpc:value('RC14_CONTEXT_RPC')==='1'||(value('RC14_CONTEXT_RPC')===undefined&&env.VERCEL==='1'&&env.VERCEL_ENV==='production'),contextRpcV15:value('RC15_CONTEXT_RPC')==='1',cacheSecret:value('RC15_CACHE_SECRET'),loginRateLimit:value('RC15_LOGIN_RATE_LIMIT')==='1'};
+ return {url,key,origin,adminKey:value('SUPABASE_ADMIN_KEY'),bookingSecret:value('BOOKING_SECRET'),legalGate:true,contextRpc:value('RC14_CONTEXT_RPC')==='1'||(value('RC14_CONTEXT_RPC')===undefined&&env.VERCEL==='1'&&env.VERCEL_ENV==='production'),contextRpcV15:value('RC15_CONTEXT_RPC')==='1'||(value('RC15_CONTEXT_RPC')===undefined&&env.VERCEL==='1'&&env.VERCEL_ENV==='production'),cacheSecret:value('RC15_CACHE_SECRET'),loginRateLimit:value('RC15_LOGIN_RATE_LIMIT')==='1'};
 }
 export class Supabase {
  private config:Settings; private transport:typeof fetch; constructor(config:Settings,transport:typeof fetch=fetch){this.config=config;this.transport=transport}

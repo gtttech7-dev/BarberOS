@@ -1,0 +1,23 @@
+{
+  "release": "1.0.0-rc.15.1-candidate",
+  "prepared_on": "2026-12-15",
+  "base_archive": "BarberOS_V1.0_RC15_CACHE_2GB_CANDIDATA(1).zip",
+  "status": "partial_candidate_not_production_ready",
+  "tests": {
+    "node_passed": 274,
+    "node_failed": 0,
+    "typescript_syntax_passed": 19,
+    "production_build": "blocked_missing_dependencies",
+    "sql_isolated": "blocked_missing_pglite",
+    "sql_hosted_rollback": "ddl_and_read_smoke_passed",
+    "browser": "not_run"
+  },
+  "production": {
+    "migration_applied": false,
+    "github_updated": false,
+    "vercel_deployed": false,
+    "main_verified": "d0b5c2d2c98f09738b22c05f069fd04f85b75549"
+  },
+  "migration_candidate": "supabase/rc151-pendente/rc151_commercial_repairs.sql",
+  "report": "ENTREGA_RC15_1.md"
+}

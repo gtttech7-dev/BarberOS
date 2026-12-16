@@ -168,13 +168,10 @@ function NotFound() {
   );
 }
 function Home() {
-  const { session } = useAuth();
-  return (
-    <Navigate
-      replace
-      to={session ? (session.context.admin ? '/admin' : '/app') : '/login'}
-    />
-  );
+  // A landing pública é servida pelo servidor em /. Navegações SPA devem
+  // solicitar um documento novo, sem redirecionar usuários logados ao painel.
+  window.location.replace('/');
+  return <RouteLoading />;
 }
 function PrivateRoot() {
   return (

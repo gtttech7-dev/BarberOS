@@ -59,6 +59,32 @@ function read(key: string, initial: Pref): Pref {
   }
   return initial;
 }
+/** Super Admin uses a predictable, grouped navigation. Tenant personalization is untouched. */
+const platformSections = [
+  { label: 'VISÃO GERAL', paths: ['/admin'] },
+  { label: 'GESTÃO DA PLATAFORMA', paths: ['/admin/barbearias', '/admin/planos', '/admin/cobrancas', '/admin/financeiro'] },
+  { label: 'SITE E VENDAS', paths: ['/admin/site-comercial'] },
+  { label: 'ADMINISTRAÇÃO', paths: ['/admin/paineis', '/admin/configuracoes', '/admin/privacidade', '/admin/ajuda', '/admin/conta'] }
+];
+function PlatformNavigation({ links, onNavigate }: { links: ModuleLink[]; onNavigate: () => void }) {
+  const [filter, setFilter] = useState('');
+  const matches = links.filter(link => searchMatches(link.to, link.label, filter));
+  return <nav aria-label="Módulos do Super Admin" className="module-navigation platform-nav">
+    <label className="platform-nav-search"><Search size={17}/><input value={filter} onChange={event => setFilter(event.target.value)} placeholder="Buscar uma função" aria-label="Pesquisar no Super Admin" type="search"/></label>
+    {platformSections.map(section => {
+      const items = matches.filter(link => section.paths.includes(link.to));
+      if (!items.length) return null;
+      return <div className="platform-nav-section" key={section.label}>
+        <span className="platform-nav-group-label">{section.label}</span>
+        {items.map(link => <NavLink key={link.to} end={link.to === '/admin'} to={link.to} onClick={onNavigate} title={link.label} className={({isActive}) => 'nav-item platform-nav-link' + (isActive ? ' active' : '')}>
+          <link.icon size={18}/><span>{link.label}</span>
+        </NavLink>)}
+      </div>;
+    })}
+    {filter && !matches.length && <p className="platform-nav-empty">Nenhum módulo encontrado.</p>}
+    <div className="platform-nav-bottom"><span className="platform-nav-bottom-dot"/>Controle e organização da plataforma</div>
+  </nav>;
+}
 export function ModuleNavigation({
   links,
   userId,
@@ -144,6 +170,7 @@ export function ModuleNavigation({
     setDialog(null);
     setQuery('');
   };
+  if (admin) return <PlatformNavigation links={links} onNavigate={onNavigate} />;
   return (
     <nav aria-label="Menu principal" className="module-navigation">
       <div className="module-search">

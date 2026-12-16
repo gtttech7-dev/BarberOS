@@ -15,3 +15,23 @@ test('public lead requires explicit consent and valid data before database write
 test('lead records only consented data and does not automatically message',async()=>{const {fetcher,requests}=mock();const res=await marketingLead(new Request(cfg.origin+'/api/v1/marketing/lead'),cfg,fetcher,{name:'Cliente Fictício',business:'Barbearia Teste',phone:'64999999999',staff:3,period:'1',intent:'test',consent:true});assert.equal(res.status,200);const body=await res.json();assert.equal(body.recorded,true);assert.ok(body.url.startsWith('https://wa.me/'));assert.equal(requests.filter(r=>r.url.includes('marketing_leads')&&r.method==='POST').length,1)});
 test('only unpublished drafts can be previewed; saving does not publish',async()=>{const {fetcher,requests}=mock();const saved=await marketingAdmin(new Request(cfg.origin),cfg,fetcher,'00000000-0000-0000-0000-000000000001','save',{settings:DEFAULT_MARKETING});assert.equal(saved.status,200);const updated=requests.find(r=>r.method==='PATCH');assert.equal(updated?.body.published,undefined);const preview=await marketingAdmin(new Request(cfg.origin),cfg,fetcher,'00000000-0000-0000-0000-000000000001','preview',{settings:DEFAULT_MARKETING});const json=await preview.json();assert.ok(json.html.includes('<html'))});
 test('invalid media and unknown Stripe links are rejected in draft',()=>{const bad=structuredClone(DEFAULT_MARKETING);bad.media.push({id:'test',type:'image',url:'javascript:alert(1)',title:'bad',description:'',alt:'',visible:true,order:0});assert.match(validMarketingConfig(bad)??'',/Mídia/);});
+
+test('published marketing uses server-side section order and respects visibility',()=>{
+ const settings=structuredClone(DEFAULT_MARKETING);
+ settings.sectionOrder=['hero','pricing','faq','features','steps','media','testimonials','contact'];
+ settings.sections.faq=false;
+ const html=renderMarketingPage(settings,cfg.origin);
+ assert.ok(html.indexOf('data-marketing-section="pricing"')<html.indexOf('data-marketing-section="features"'));
+ assert.ok(!html.includes('data-marketing-section="faq"'));
+ assert.ok(html.includes('href="#simulador">Conhecer os planos'));
+ assert.ok(html.includes('Interface ilustrativa'));
+});
+test('public simulator quotations are supplied by shared pricing rules, never duplicated in browser',()=>{
+ const html=renderMarketingPage(DEFAULT_MARKETING,cfg.origin);
+ const body=html.match(/<script id="marketing-settings" type="application\/json">(.*?)<\/script>/)?.[1];
+ assert.ok(body,'SSR price quote table missing');
+ const settings=JSON.parse(body);
+ for(const staff of [1,3,7,10])for(const period of ['1','3','12'] as const)
+  assert.deepEqual(settings.quotes[staff][period],marketingQuote(DEFAULT_MARKETING.pricing,staff,period));
+ assert.equal(settings.stripe.enabled,false);
+});

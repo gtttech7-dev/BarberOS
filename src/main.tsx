@@ -11,3 +11,5 @@ import './styles/forms-pos.css';
 import './styles/rc15.css';
 
 import "./styles/marketing-admin.css";
+
+import './styles/platform-premium.css';

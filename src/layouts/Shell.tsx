@@ -123,29 +123,29 @@ export function Shell({
   const nav = admin
     ? [
         {
-          label: 'PRINCIPAL',
+          label: 'VISÃO GERAL',
           links: [
-            { to: base, label: 'Visão geral', icon: LayoutDashboard },
-            { to: base + '/barbearias', label: 'Barbearias', icon: Building2 }
+            { to: base, label: 'Painel geral', icon: LayoutDashboard },
+            { to: base + '/barbearias', label: 'Barbearias e proprietários', icon: Building2 }
           ]
         },
         {
-          label: 'COMERCIAL',
+          label: 'GESTÃO E VENDAS',
           links: [
-            { to: base + '/site-comercial', label: 'Site e vendas', icon: Store },
-            { to: base + '/planos', label: 'Planos existentes', icon: CreditCard },
+            { to: base + '/site-comercial', label: 'Editor do site e vendas', icon: Store },
+            { to: base + '/planos', label: 'Assinaturas e planos', icon: CreditCard },
             {
               to: base + '/cobrancas',
               label: 'Cobranças',
               icon: ClipboardList
             },
-            { to: base + '/financeiro', label: 'Financeiro', icon: Wallet }
+            { to: base + '/financeiro', label: 'Financeiro da plataforma', icon: Wallet }
           ]
         },
         {
-          label: 'SISTEMA',
+          label: 'ADMINISTRAÇÃO',
           links: [
-            { to: base + '/paineis', label: 'Painéis', icon: LayoutDashboard },
+            { to: base + '/paineis', label: 'Painéis dos clientes', icon: LayoutDashboard },
             {
               to: base + '/configuracoes',
               label: 'Configurações',
@@ -157,8 +157,7 @@ export function Shell({
               label: admin ? 'Termos e privacidade' : 'Privacidade',
               icon: ShieldCheck
             },
-            { to: base + '/conta', label: 'Minha conta', icon: UserRound },
-            { to: base + '/ajuda', label: 'Central de ajuda', icon: CircleHelp }
+            { to: base + '/conta', label: 'Minha conta', icon: UserRound }
           ]
         }
       ]

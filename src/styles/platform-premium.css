@@ -1,0 +1,163 @@
+/* BarberOS / Super Admin. Scoped: the tenant workspace must not be redesigned here. */
+.platform-shell{
+  --bg:#111416;--surface:#1b1e20;--raised:#232628;--field:#171a1c;--hover:#2b2d2e;--quiet:#292c2e;
+  --border:#35383a;--line:#35383a;--text:#f4f0ea;--muted:#aca9a3;--blue:#ac7346;--accent:#d69e6f;
+  --tint:#c68a5520;--success:#82c4a0;--danger:#e5a28e;--hero1:#272322;--hero2:#211e1c;--hero-border:#65503c;
+  --chart-blue:#ca9666;--chart-rose:#c88d7b;--chart-mint:#7ab398;--chart-violet:#ab9dbb;--chart-amber:#debd73;--chart-cyan:#8eafb2;
+  --shadow:0 10px 45px #00000027;--radius:15px;--gap:17px;
+  background:var(--bg);color:var(--text);min-height:100dvh;gap:19px;padding:15px 24px 0 15px;grid-template-columns:253px minmax(0,1fr);
+}
+.platform-shell.collapsed{grid-template-columns:77px minmax(0,1fr)}
+.platform-shell.focus-mode{grid-template-columns:minmax(0,1fr)}
+html[data-theme=light] .platform-shell{
+  --bg:#f5f3ef;--surface:#fffefa;--raised:#f2efe9;--field:#faf7f2;--hover:#ebe5da;--quiet:#eae5dc;
+  --border:#ded7ce;--line:#ded7ce;--text:#272522;--muted:#69655f;--blue:#996137;--accent:#92603b;
+  --tint:#a7743e15;--success:#27734d;--danger:#a64b3f;--hero1:#f6efe4;--hero2:#f9f5ef;--hero-border:#dac3aa;
+  --shadow:0 10px 33px #3f2d1d0c;
+}
+body:has(.platform-shell){background:#111416}
+html[data-theme=light] body:has(.platform-shell){background:#f5f3ef}
+.platform-shell .sidebar{background:var(--surface);border:1px solid var(--border);border-radius:15px;box-shadow:none;padding:18px 10px;top:15px;height:calc(100dvh - 30px);gap:16px}
+.platform-shell .sidebar-head{padding:2px 10px}
+.platform-shell .brand strong{letter-spacing:-.075em;color:var(--text)}
+.platform-shell .brand-icon{background:linear-gradient(145deg,#e0ad7f,#956039);color:#171310;border:1px solid #e6b78b45;box-shadow:0 3px 18px #ac73462b}
+.platform-shell .sidebar .tenant{background:linear-gradient(115deg,var(--tint),transparent);border-radius:10px;border:1px solid var(--border);padding:12px 10px;min-width:0;gap:9px}
+.platform-shell .tenant-icon{width:36px;height:36px;background:var(--tint);color:var(--accent)}
+.platform-shell .tenant-text strong{font-size:12px}
+.platform-shell .tenant-text small{font-size:10px;color:var(--muted)}
+.platform-shell .platform-nav{display:flex;flex-direction:column;gap:16px;min-height:0;overflow-y:auto;padding:0 2px 12px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.platform-shell .platform-nav-search{display:flex;align-items:center;gap:9px;margin:2px 5px 4px;padding:0 11px;min-height:42px;color:var(--muted);background:var(--field);border:1px solid var(--border);border-radius:9px}
+.platform-shell .platform-nav-search input:not([type=checkbox]){flex:1;width:100%;min-width:0;padding:9px 0;border:0;outline:0;background:transparent;color:var(--text);font-size:11px;font-weight:500}
+.platform-shell .platform-nav-search:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.platform-shell .platform-nav-section{display:flex;flex-direction:column;gap:3px}
+.platform-shell .platform-nav-group-label{padding:3px 12px 8px;font-size:9px;letter-spacing:.13em;font-weight:850;color:var(--muted)}
+.platform-shell .platform-nav-link{min-height:41px;width:100%;display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;color:var(--muted);font-size:11px;line-height:1.35;font-weight:635;transition:background-color .15s,color .15s}
+.platform-shell .platform-nav-link svg{flex-shrink:0;stroke-width:1.8}
+.platform-shell .platform-nav-link:hover{background:var(--hover);color:var(--text)}
+.platform-shell .platform-nav-link.active{color:var(--accent);background:var(--tint);box-shadow:inset 3px 0 var(--accent);font-weight:800}
+.platform-shell .platform-nav-empty{font-size:12px;padding:12px;color:var(--muted)}
+.platform-shell .platform-nav-bottom{display:flex;align-items:center;gap:7px;padding:16px 8px 8px;margin-top:auto;border-top:1px solid var(--border);font-size:9px;line-height:1.6;color:var(--muted)}
+.platform-nav-bottom-dot{display:block;width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.platform-shell .sidebar-foot{border-top:1px solid var(--border);padding-top:12px}
+.platform-shell .sidebar-foot .btn{border:0;color:var(--muted);font-size:12px}
+.platform-shell .workspace{min-width:0}
+.platform-shell .topbar{background:var(--surface);border:1px solid var(--border);border-radius:12px;min-height:60px;top:12px;box-shadow:none;padding:8px 17px}
+.platform-shell .crumb{color:var(--muted);font-size:12px}
+.platform-shell .crumb strong{color:var(--text);font-weight:750}
+.platform-shell .topbar .avatar{background:var(--tint);color:var(--accent);border:1px solid var(--hero-border)}
+.platform-shell .topbar .icon-btn{color:var(--muted)}
+.platform-shell .topbar .icon-btn:hover{color:var(--accent);background:var(--tint)}
+.platform-shell .content{padding:34px 0 80px;max-width:1520px;margin:0 auto}
+.platform-shell .page-heading{margin-bottom:26px;gap:18px}
+.platform-shell .page-heading h1{font-size:clamp(28px,2.5vw,38px);letter-spacing:-.055em}
+.platform-shell .page-heading p{color:var(--muted);font-size:13px;line-height:1.6;max-width:740px}
+.platform-shell .btn{border-radius:9px;font-size:12px;font-weight:700;min-height:38px;box-shadow:none;background:var(--blue);color:#fff}
+.platform-shell .btn:not(.secondary):hover:not(:disabled){background:color-mix(in srgb,var(--blue) 80%,#fff)}
+.platform-shell .btn.secondary{background:var(--surface);border-color:var(--border);color:var(--text)}
+.platform-shell .btn.secondary:hover:not(:disabled){border-color:var(--accent);background:var(--tint)}
+.platform-shell .panel,.platform-shell .rc-toolbar,.platform-shell .rc-metric{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:none}
+.platform-shell .panel{padding:var(--pad);min-width:0}
+.platform-shell .panel>header h2{font-size:16px;font-weight:740}
+.platform-shell .rc-toolbar{padding:14px 17px;gap:12px}
+.platform-shell .rc-metric{position:relative;min-height:125px;padding:22px;overflow:hidden}
+.platform-shell .rc-metric:after{content:'';position:absolute;width:62px;height:62px;border-radius:50%;right:-22px;top:-24px;border:16px solid var(--tint);opacity:.8;pointer-events:none}
+.platform-shell .rc-metric .rc-icon{width:39px;height:39px;border-radius:11px;background:var(--tint);color:var(--accent)}
+.platform-shell .rc-metric small{font-size:11px;color:var(--muted)}
+.platform-shell .rc-metric strong{font-size:clamp(19px,2.2vw,30px);font-weight:770;letter-spacing:-.05em}
+.platform-shell .rc-metric span:not(.rc-icon){color:var(--muted);font-size:10px}
+.platform-shell .rc-dashboard{gap:15px}
+.platform-shell .rc-dashboard .rc-widget{min-width:0}
+.platform-shell .table-wrap{max-width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:11px;background:var(--surface)}
+.platform-shell table{min-width:560px;border-collapse:separate;border-spacing:0}
+.platform-shell th{background:var(--raised);color:var(--muted);font-size:10px;letter-spacing:.055em;padding:13px 14px;white-space:nowrap}
+.platform-shell td{padding:14px;font-size:12px;line-height:1.6;border-color:var(--border)}
+.platform-shell tbody tr:hover{background:var(--tint)}
+.platform-shell input:not([type=checkbox]),.platform-shell select,.platform-shell textarea{background:var(--field);border:1px solid var(--border);border-radius:8px;color:var(--text);min-height:41px}
+.platform-shell input:focus-visible,.platform-shell textarea:focus-visible,.platform-shell select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.platform-shell input[type=checkbox],.platform-shell input[type=radio]{accent-color:var(--accent)}
+.platform-shell .rc-tabs,.platform-shell .section-tabs,.platform-shell .settings-tabs{border:1px solid var(--border);background:var(--surface);border-radius:11px;padding:6px}
+.platform-shell .rc-tabs button.current,.platform-shell .section-tabs .btn:not(.secondary),.platform-shell .settings-tabs .btn:not(.secondary){background:var(--tint);color:var(--accent);border-radius:7px}
+.platform-shell .empty{background:var(--surface);border:1px dashed var(--border)}
+.platform-shell .rc-company .rc-icon{color:var(--accent);background:var(--tint)}
+.platform-shell .rc-stepper .current{color:var(--accent)}
+.platform-shell .rc-pill.positive,.platform-shell .status{color:var(--success);background:color-mix(in srgb,var(--success) 13%,var(--surface))}
+.platform-shell .rc-pill.negative{color:var(--danger);background:color-mix(in srgb,var(--danger) 11%,var(--surface))}
+.platform-dashboard-intro{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(230px,.7fr);gap:38px;align-items:center;margin:0 0 23px;padding:31px 36px;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--border));border-radius:16px;background:radial-gradient(ellipse at 85% 40%,var(--tint),transparent 68%),var(--surface)}
+.platform-dashboard-intro:before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent 70%)}
+.platform-intro-eyebrow{font-size:9px;font-weight:800;letter-spacing:.17em;color:var(--accent)}
+.platform-dashboard-intro h2{font-size:clamp(23px,2.7vw,37px);line-height:1.2;letter-spacing:-.055em;margin:14px 0 10px;max-width:540px}
+.platform-dashboard-intro p{font-size:12px;color:var(--muted);line-height:1.75;max-width:570px}
+.platform-dashboard-links{display:grid;gap:9px;align-self:stretch;align-content:center}
+.platform-dashboard-links a{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--border);border-radius:9px;background:color-mix(in srgb,var(--surface) 75%,var(--raised));padding:12px 15px;font-weight:720;font-size:11px;color:var(--text)}
+.platform-dashboard-links a:hover{color:var(--accent);border-color:var(--accent)}
+.platform-dashboard-links svg{color:var(--accent)}
+/* Editor in a small, comprehensible studio rather than a scrolling row of tabs. */
+.platform-shell .marketing-admin{max-width:none;padding-bottom:75px}
+.platform-shell .marketing-studio{display:grid;grid-template-columns:232px minmax(0,1fr);align-items:start;gap:18px}
+.platform-shell .marketing-admin-nav{position:sticky;top:83px;display:flex;flex-direction:column;gap:5px;min-width:0;margin:0;border:1px solid var(--border);border-radius:13px;background:var(--surface);padding:16px 10px;box-shadow:none}
+.platform-shell .marketing-nav-eyebrow{font-size:9px;letter-spacing:.15em;font-weight:850;color:var(--accent);padding:6px 11px 15px}
+.platform-shell .marketing-admin-nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid transparent;padding:12px 11px;min-height:45px;color:var(--muted);background:transparent;border-radius:8px;font-size:11px;font-weight:680}
+.platform-shell .marketing-admin-nav button:hover{color:var(--text);background:var(--raised)}
+.platform-shell .marketing-admin-nav button.active{background:var(--tint);border-color:color-mix(in srgb,var(--accent) 28%,transparent);color:var(--accent);box-shadow:none}
+.platform-shell .marketing-nav-index{font-size:9px;font-weight:800;opacity:.66}
+.platform-shell .marketing-nav-arrow{margin-left:auto;font-size:18px;line-height:1;opacity:.5}
+.platform-shell .marketing-nav-foot{padding:15px 10px 3px;border-top:1px solid var(--border);margin-top:11px;font-size:10px;color:var(--muted);line-height:1.65}
+.platform-shell .marketing-stage{min-width:0;border:1px solid var(--border);border-radius:14px;padding:25px;background:var(--surface)}
+.platform-shell .marketing-stage-top{display:flex;justify-content:space-between;gap:15px;align-items:start;padding-bottom:23px;border-bottom:1px solid var(--border)}
+.platform-shell .marketing-stage-eyebrow{font-size:9px;letter-spacing:.13em;color:var(--accent);font-weight:800}
+.platform-shell .marketing-stage-top h2{font-size:26px;letter-spacing:-.05em;margin:8px 0 7px}
+.platform-shell .marketing-stage-top p{font-size:12px;color:var(--muted);line-height:1.6;max-width:530px}
+.platform-shell .marketing-state-labels{display:flex;flex-wrap:wrap;gap:6px;justify-content:end}
+.platform-shell .marketing-state-labels span{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border-radius:30px;border:1px solid var(--border);background:var(--raised);font-size:10px;font-weight:730;white-space:nowrap}
+.platform-shell .marketing-state-dirty{color:#d5ab79}
+.platform-shell .marketing-state-saved{color:var(--success)}
+.platform-shell .marketing-state-published{color:var(--muted)}
+.platform-shell .marketing-admin-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;padding:19px 0 21px;margin-bottom:17px;border-bottom:1px solid var(--border)}
+.platform-shell .marketing-admin-actions .btn{min-height:41px}
+.platform-shell .marketing-success{color:var(--success);font-size:12px;margin:15px 0;background:color-mix(in srgb,var(--success) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--success) 30%,var(--border));padding:11px 14px;border-radius:9px}
+.platform-shell .marketing-columns{gap:16px}
+.platform-shell .marketing-card{margin:0 0 17px;display:grid;gap:15px;padding:23px;border-radius:12px;border:1px solid var(--border);background:var(--field);box-shadow:none;min-width:0}
+.platform-shell .marketing-card h2{font-size:16px;font-weight:780;margin:0;padding-bottom:13px;border-bottom:1px solid var(--border);letter-spacing:-.025em}
+.platform-shell .marketing-card p{font-size:12px;line-height:1.65;color:var(--muted)}
+.platform-shell .marketing-card>p{max-width:800px}
+.platform-shell .marketing-field{display:grid;gap:8px;color:var(--text);font-size:11px;font-weight:720;min-width:0}
+.platform-shell .marketing-field span{color:var(--muted);font-size:11px}
+.platform-shell .marketing-field input:not([type=checkbox]),.platform-shell .marketing-field textarea,.platform-shell .marketing-field select{min-height:44px;padding:10px 12px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;width:100%;font-size:12px}
+.platform-shell .marketing-field textarea{min-height:101px}
+.platform-shell .marketing-check{display:flex;gap:9px;align-items:center;font-size:12px;font-weight:700}
+.platform-shell .marketing-check input{width:17px;height:17px}
+.platform-shell .marketing-band{background:var(--surface);border:1px solid var(--border);padding:13px 15px;border-radius:9px;display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:0}
+.platform-shell .marketing-band>span:first-child{font-size:12px;font-weight:680;margin-right:auto}
+.platform-shell .marketing-band .btn{font-size:10px;min-height:34px;padding:7px 9px}
+.platform-shell .marketing-edit{border:1px solid var(--border);background:var(--surface);border-radius:11px;padding:19px;display:grid;gap:13px;margin-bottom:10px;min-width:0}
+.platform-shell .marketing-edit>strong{font-size:14px;letter-spacing:-.02em}
+.platform-shell .marketing-result{padding:20px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 38%,var(--border));background:var(--tint)}
+.platform-shell .marketing-result strong{display:block;font-size:30px;letter-spacing:-.045em}
+.platform-shell .marketing-result p{margin-top:8px}
+.platform-shell .marketing-media-header{display:flex;align-items:center;gap:15px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.platform-shell .marketing-media-thumbnail{display:grid;place-items:center;width:110px;max-width:35%;height:67px;flex-shrink:0;background:var(--raised);border:1px solid var(--border);border-radius:9px;overflow:hidden;color:var(--muted);font-size:10px}
+.platform-shell .marketing-media-thumbnail img,.platform-shell .marketing-media-thumbnail video{width:100%;height:100%;object-fit:cover}
+.platform-shell .marketing-media-header strong{display:block;font-size:12px}
+.platform-shell .marketing-media-header span{display:block;font-size:10px;color:var(--muted);margin-top:5px}
+.platform-shell .marketing-lead-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.platform-shell .marketing-lead-head input{flex:1;max-width:none;min-width:180px;font-size:12px}
+.platform-shell .marketing-preview{position:fixed;inset:3%;z-index:160;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 0 0 120vmax #000b,0 30px 100px #0009;display:grid;grid-template-rows:auto minmax(0,1fr);gap:0;padding:0;overflow:hidden}
+.platform-shell .marketing-preview-toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px 23px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.platform-shell .marketing-preview-toolbar strong{font-size:13px;display:block}
+.platform-shell .marketing-preview-toolbar small{font-size:11px;color:var(--muted);display:block;margin-top:5px}
+.platform-shell .marketing-preview-actions{display:flex;gap:7px;flex-wrap:wrap}
+.platform-shell .marketing-preview-actions .btn.is-selected{color:var(--accent);background:var(--tint);border-color:var(--accent)}
+.platform-shell .marketing-preview-canvas{display:flex;justify-content:center;min-height:0;overflow:auto;padding:14px;background:var(--raised)}
+.platform-shell .marketing-preview-canvas iframe{display:block;width:100%;height:100%;min-height:0;border:1px solid var(--border);border-radius:10px;background:#101213;transition:width .23s ease;box-shadow:var(--shadow)}
+.platform-shell .marketing-preview-canvas.mobile iframe{width:390px;max-width:100%}
+@media(min-width:701px){
+  .platform-shell.collapsed .platform-nav-search,.platform-shell.collapsed .platform-nav-group-label,.platform-shell.collapsed .platform-nav-bottom,.platform-shell.collapsed .platform-nav-link span{display:none}
+  .platform-shell.collapsed .platform-nav-link{justify-content:center;padding:11px 0;min-height:42px}
+  .platform-shell.collapsed .platform-nav-section{gap:7px}
+  .platform-shell.collapsed .sidebar .tenant{justify-content:center;padding:8px 2px}
+}
+@media(max-width:1250px){.platform-shell .marketing-studio{grid-template-columns:198px minmax(0,1fr)}.platform-shell .marketing-stage{padding:20px}.platform-shell .marketing-admin-nav button{font-size:10.5px}}
+@media(max-width:1030px){.platform-shell{grid-template-columns:220px minmax(0,1fr);gap:13px;padding:12px}.platform-shell .content{padding-top:23px}.platform-shell .marketing-studio{grid-template-columns:1fr}.platform-shell .marketing-admin-nav{position:static;display:flex;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:7px;gap:4px;scrollbar-width:thin;margin:0}.platform-shell .marketing-admin-nav button{width:auto;flex:none;min-width:max-content;padding:10px;font-size:11px}.platform-shell .marketing-nav-eyebrow,.platform-shell .marketing-nav-foot,.platform-shell .marketing-nav-index,.platform-shell .marketing-nav-arrow{display:none}.platform-shell .marketing-stage{padding:20px}}
+@media(max-width:700px){.platform-shell,.platform-shell.collapsed{display:block;padding:0;min-height:100dvh}.platform-shell .sidebar,.platform-shell.collapsed .sidebar{position:fixed;top:0;left:0;height:100dvh;width:min(310px,85vw);border-radius:0;padding:18px 12px;z-index:100;box-shadow:var(--shadow)}.platform-shell .platform-nav-group-label{display:block}.platform-shell .platform-nav-link span{display:block}.platform-shell .topbar{margin:0;border-radius:0;border-inline:0;border-top:0;top:0}.platform-shell .content{padding:22px 15px 72px}.platform-dashboard-intro{grid-template-columns:1fr;padding:25px;gap:24px}.platform-dashboard-intro h2{font-size:27px}.platform-shell .page-heading{align-items:start}.platform-shell .page-heading h1{font-size:29px}.platform-shell .rc-dashboard{gap:10px}.platform-shell .rc-toolbar{padding:11px}.platform-shell .marketing-admin-nav{border-radius:10px}.platform-shell .marketing-stage{padding:15px}.platform-shell .marketing-stage-top{flex-direction:column;gap:13px}.platform-shell .marketing-state-labels{justify-content:start}.platform-shell .marketing-admin-actions{justify-content:start}.platform-shell .marketing-admin-actions .btn{flex:1;min-width:135px}.platform-shell .marketing-columns{grid-template-columns:1fr}.platform-shell .marketing-card{padding:17px}.platform-shell .marketing-preview{inset:0;border:0;border-radius:0}.platform-shell .marketing-preview-toolbar{padding:12px}.platform-shell .marketing-preview-actions .btn{padding:8px 10px;min-height:35px}.platform-shell .marketing-preview-canvas{padding:6px}.platform-shell .marketing-preview-canvas.mobile iframe{width:390px}}
+@media(max-width:400px){.platform-shell .marketing-band .btn{flex:1}.platform-shell .marketing-media-header{align-items:start}.platform-shell .marketing-media-thumbnail{width:85px;height:65px}.platform-shell .marketing-preview-actions{width:100%}.platform-shell .marketing-preview-actions .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){.platform-shell *{animation-duration:.01ms!important;transition-duration:.01ms!important}}

@@ -27,6 +27,7 @@ import {
   Settings,
   ClipboardList,
   CreditCard,
+  Store,
   ShoppingCart,
   Package,
   Bell,
@@ -131,7 +132,8 @@ export function Shell({
         {
           label: 'COMERCIAL',
           links: [
-            { to: base + '/planos', label: 'Planos', icon: CreditCard },
+            { to: base + '/site-comercial', label: 'Site e vendas', icon: Store },
+            { to: base + '/planos', label: 'Planos existentes', icon: CreditCard },
             {
               to: base + '/cobrancas',
               label: 'Cobranças',

@@ -17,6 +17,7 @@ import { AdminLayout, AppLayout } from '../layouts/Shell';
 import { Brand, RouteLoading } from '../components/ui';
 import { LegalGate, LegalPublic, LegalAdmin, PrivacyRequests } from '../features/management/Privacy';
 import { UnitProvider } from '../features/management/unit';
+const MarketingAdmin = lazy(() => import('../features/management/MarketingAdmin').then(m=>({default:m.MarketingAdmin})));
 const HelpCenter = lazy(() => import('../features/management/HelpCenter').then(m=>({default:m.HelpCenter})));
 const HomeDashboard = lazy(() =>
   import('../features/management/HomeDashboard').then((m) => ({
@@ -218,6 +219,7 @@ export function App() {
                     path="unidades"
                     element={<Navigate replace to="/admin/barbearias" />}
                   />
+                  <Route path="site-comercial" element={<MarketingAdmin />} />
                   <Route path="barbearias" element={<BarberDirectory />} />
                   <Route path="barbearias/nova" element={<Onboarding />} />
                   <Route path="barbearias/:id" element={<BarberDetail />} />

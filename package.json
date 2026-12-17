@@ -1,6 +1,6 @@
 {
   "name": "barberos",
-  "version": "1.0.0-rc.15.1-candidate",
+  "version": "1.0.0-rc.16",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,7 +12,7 @@
     "build": "npm run verify:deploy && tsc --noEmit && npm run build:api && vite build && node scripts/move-spa-entry.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test tests/unit/permissions.test.ts tests/integration/api.test.ts tests/integration/session.test.ts tests/integration/recovery.test.mjs tests/integration/booking.test.ts tests/unit/br.test.ts tests/unit/query-cache.test.ts tests/integration/onboarding.test.ts tests/unit/rc2.test.ts tests/unit/rc2-continuation.test.ts tests/unit/final-navigation.test.ts tests/integration/legal.test.ts tests/unit/operational.test.ts tests/unit/rc5.test.ts tests/unit/rc6.test.ts tests/unit/rc7.test.ts tests/unit/rc8.test.ts tests/unit/rc9.test.ts tests/unit/rc10.test.ts tests/unit/rc11.test.ts tests/unit/rc12.test.ts tests/unit/rc121.test.ts tests/unit/rc122.test.ts tests/unit/rc123.test.ts tests/unit/operating-exceptions.test.ts tests/integration/deployment.test.ts tests/unit/rc14-economy.test.ts tests/integration/rc14-context.test.ts tests/unit/rc15-finance.test.ts tests/integration/rc15-commercial.test.ts tests/unit/rc15-experience.test.ts tests/unit/rc15-cache-security.test.ts tests/unit/rc15-expanded-budget.test.ts tests/unit/rc151-regression.test.ts tests/unit/marketing.test.ts",
+    "test": "node --experimental-strip-types --test tests/unit/permissions.test.ts tests/integration/api.test.ts tests/integration/session.test.ts tests/integration/recovery.test.mjs tests/integration/booking.test.ts tests/unit/br.test.ts tests/unit/query-cache.test.ts tests/integration/onboarding.test.ts tests/unit/rc2.test.ts tests/unit/rc2-continuation.test.ts tests/unit/final-navigation.test.ts tests/integration/legal.test.ts tests/unit/operational.test.ts tests/unit/rc5.test.ts tests/unit/rc6.test.ts tests/unit/rc7.test.ts tests/unit/rc8.test.ts tests/unit/rc9.test.ts tests/unit/rc10.test.ts tests/unit/rc11.test.ts tests/unit/rc12.test.ts tests/unit/rc121.test.ts tests/unit/rc122.test.ts tests/unit/rc123.test.ts tests/unit/operating-exceptions.test.ts tests/integration/deployment.test.ts tests/unit/rc14-economy.test.ts tests/integration/rc14-context.test.ts tests/unit/rc15-finance.test.ts tests/integration/rc15-commercial.test.ts tests/unit/rc15-experience.test.ts tests/unit/rc15-cache-security.test.ts tests/unit/rc15-expanded-budget.test.ts tests/unit/rc151-regression.test.ts tests/unit/marketing.test.ts tests/unit/rc16.test.ts",
     "test:rls": "node scripts/test-rls.mjs",
     "verify:env": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/verify-env.ts",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
@@ -20,13 +20,14 @@
     "build:api": "tsc -p tsconfig.server.json",
     "verify:deploy": "node --experimental-strip-types scripts/verify-deploy.ts",
     "vercel-build": "npm run build",
-    "test:sql": "node tests/isolated-db/build.mjs && node tests/isolated-db/rc15-tests.mjs && node --experimental-strip-types tests/isolated-db/http-smoke.mjs",
+    "test:sql": "node tests/isolated-db/build.mjs && node tests/isolated-db/rc15-tests.mjs && node --experimental-strip-types tests/isolated-db/http-smoke.mjs && node tests/isolated-db/rc16.mjs",
     "test:browser": "node --experimental-strip-types tests/browser/rc15-app.mjs",
     "test:storage": "node tests/browser/rc15-storage.mjs",
     "demo:rc15": "node scripts/demo-rc15.mjs",
     "test:resilience": "node tests/browser/rc15-resilience.mjs",
     "test:dates": "node tests/browser/rc15-dates.mjs",
-    "test:access": "node --experimental-strip-types tests/browser/rc15-access.mjs"
+    "test:access": "node --experimental-strip-types tests/browser/rc15-access.mjs",
+    "test:rc16": "node --experimental-strip-types tests/browser/rc16.mjs"
   },
   "dependencies": {
     "lucide-react": "0.546.0",
@@ -45,6 +46,6 @@
     "tailwindcss": "4.3.3",
     "typescript": "5.8.3",
     "typescript-eslint": "8.74.0",
-    "vite": "7.3.7"
+    "vite": "7.3.8"
   }
 }

@@ -1,5 +1,0 @@
-Inicie a etapa 05 — Gestão financeira.
-
-Implemente finalização e recebimentos mistos/parciais/pendentes/posteriores, PDV, estoque fracionário, fornecedores, caixa, despesas recorrentes, contas a pagar/receber, financeiro consolidado, comissões somente em atendimento concluído e pago, repasses e estornos. Integre módulos via transações e idempotência; teste receita única, caixa físico e reversões. Complete os indicadores financeiros reais.
-
-Consulte REQUIREMENTS.md, ARCHITECTURE.md, DATABASE.md, ROADMAP.md e PROGRESS.md e o código existente. Preserve todas as funcionalidades anteriores. Implemente somente esta etapa, execute testes disponíveis, atualize documentação e informe arquivos alterados, resultados reais e pendências. Se faltar infraestrutura, documente os passos manuais; não invente resultados. Não avance sem minha autorização.

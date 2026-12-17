@@ -1,44 +1,22 @@
-# Dependências
 node_modules/
-
-# Build
 dist/
-dist-server/
-build/
-coverage/
-
-# Variáveis de ambiente e credenciais
 .env
 .env.*
 !.env.example
-!.env.local.example
+.vercel/
+*.log
+coverage/
+.DS_Store
+server-build/
+*.tsbuildinfo
 *.pem
 *.key
-
-# Vercel
-.vercel/
-
-# Supabase
+*.bak
+*.zip
+*.dump
+*.backup
+backups/
 supabase/.temp/
 supabase/.branches/
-
-# Logs
-*.log
-npm-debug.log*
-
-# Testes e relatórios locais
-test-results/
-playwright-report/
-.cache/
-*.tsbuildinfo
-
-# Arquivos do sistema
-.DS_Store
 Thumbs.db
-
-# Arquivos compactados
-*.zip
-
-# Editores
-.vscode/
-.idea/
+tests/isolated-db/output/

@@ -20,3 +20,9 @@ body[data-theme=light]{color-scheme:light;--b:#f7f5f0;--b2:#eeebe5;--surface:#ff
 @media(max-width:380px){.mk-wrap{width:calc(100% - 30px)}.mk-hero h1{font-size:37px}.mk-hero-points{flex-direction:column;align-items:center}.mk-feature-grid{grid-template-columns:1fr}.mk-feature{min-height:0}.mk-feature-top{margin-bottom:18px}.mk-demo-selector{grid-template-columns:repeat(2,1fr)}.mk-demo-finance-grid{grid-template-columns:1fr}.mk-demo-finance-grid>div{display:flex;justify-content:space-between;gap:5px;align-items:center}.mk-demo-finance-grid>div>span{display:none}.mk-contact-copy h2{font-size:36px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition-duration:.01ms!important}html.mk-enhanced .mk-reveal:not(.mk-visible){opacity:1;transform:none}.mk-hero-device{transform:none}}
 @media(prefers-contrast:more){.mk-plan,.mk-feature,.mk-quote,.mk-demo-browser,.mk-faq-list details,.mk-contact-card{border-color:var(--fg)}.mk-btn:focus-visible{outline-width:3px}}
+@media(max-width:420px){
+  .mk-header-inner,.mk-header-actions{gap:6px}
+  .mk-header-inner .mk-logo{font-size:18px;gap:5px}
+  .mk-header-inner .mk-logo-symbol,.mk-header-inner .mk-logo img{width:30px;height:30px}
+  .mk-header-actions .mk-theme{padding:6px}
+}

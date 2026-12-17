@@ -93,6 +93,7 @@
   let intent = 'test';
   let current = null;
   const message = (template, quote) => String(template || '')
+    .replace(/\{staff\} profissionais/g, quote.staff === 1 ? '1 profissional' : quote.staff + ' profissionais')
     .replace(/\{staff\}/g, String(quote.staff))
     .replace(/\{period\}/g, quote.period === '1' ? '1 mês' : quote.period === '3' ? '3 meses' : '1 ano')
     .replace(/\{total\}/g, currency(quote.totalCents));
@@ -115,7 +116,7 @@
     const term = period();
     current = config.quotes?.[String(staff)]?.[term] || null;
     if (!current) return;
-    byId('mk-staff-label')?.replaceChildren(String(staff));
+    byId('mk-staff-label')?.replaceChildren(staff === 1 ? '1 profissional' : staff + ' profissionais');
     byId('mk-total')?.replaceChildren(currency(current.totalCents));
     byId('mk-term')?.replaceChildren('Valor total para ' + (term === '1' ? '1 mês' : term === '3' ? '3 meses' : '1 ano'));
     byId('mk-per-month')?.replaceChildren(currency(current.equivalentMonthlyCents));

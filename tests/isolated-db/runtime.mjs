@@ -11,6 +11,7 @@ export async function createFixture({accept=false,seed=true}={}){
  for(const file of (await readdir(root+'/supabase/migrations')).filter(x=>x>='20261211000000'&&x.endsWith('.sql')).sort()){
   try{await pg.exec(await readFile(root+'/supabase/migrations/'+file,'utf8'));console.log('PASS migration',file)}catch(e){console.error('FAIL migration',file,{message:e.message,code:e.code,where:e.where,position:e.position});await pg.close();throw e;}
  }
+ await pg.exec(await readFile(path.join(root,'supabase/rc151-pendente/rc151_commercial_repairs.sql'),'utf8'));console.log('PASS RC15.1 incremental');
  if(seed){
   try{await pg.exec(await readFile(new URL('./fixture.sql',import.meta.url),'utf8'));console.log('PASS fixtures')}catch(e){console.error('FAIL fixtures',{message:e.message,code:e.code,where:e.where,position:e.position});await pg.close();throw e;}
  }

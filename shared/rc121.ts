@@ -5,7 +5,9 @@ export function inventoryQuantity(value:unknown,measure:unknown,negative=false){
  const raw=String(value??'').trim();
  if(!/^-?\d+(?:[.,]\d{1,3})?$/.test(raw))throw Error('Informe uma quantidade válida.');
  const n=Number(raw.replace(',','.'));
- if(!Number.isFinite(n)||Math.abs(n)>=100000000000||(!negative&&n<0)||(!fractionalMeasure(measure)&&!Number.isInteger(n)))throw Error('Produtos por unidade exigem quantidades inteiras.');
+ if(!Number.isFinite(n)||Math.abs(n)>=100000000000)throw Error('Informe uma quantidade válida.');
+ if(!negative&&n<0)throw Error('A quantidade não pode ser negativa.');
+ if(!fractionalMeasure(measure)&&!Number.isInteger(n))throw Error('Produtos por unidade exigem quantidades inteiras.');
  return n;
 }
 export function workingSegments(entry:string,exit:string,breaks:{start:string;end:string}[]){

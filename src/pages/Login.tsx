@@ -93,7 +93,7 @@ export function Login() {
           </Button>
         </form>
         <p className="login-foot">
-          Precisa de acesso? Fale com o administrador da sua barbearia.
+          Esqueceu a senha? Solicite a redefinição ao administrador da sua barbearia.
         </p>
       </section>
       <footer className="login-legal">

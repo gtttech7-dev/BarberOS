@@ -1,5 +1,0 @@
-Inicie a etapa 04 — Site público.
-
-Use a imagem 02 como referência visual principal. Implemente página pública por slug, serviços, profissionais, datas, horários ocupados/desabilitados, nome/sobrenome/telefone, confirmação automática persistida, aviso de 5 minutos, WhatsApp manual, link seguro e cancelamento/reagendamento atômico. Complete editor exclusivo do Super Admin e sincronização dos dados operacionais. Teste mobile, privacidade, spam e concorrência.
-
-Consulte REQUIREMENTS.md, ARCHITECTURE.md, DATABASE.md, ROADMAP.md e PROGRESS.md e o código existente. Preserve todas as funcionalidades anteriores. Implemente somente esta etapa, execute testes disponíveis, atualize documentação e informe arquivos alterados, resultados reais e pendências. Se faltar infraestrutura, documente os passos manuais; não invente resultados. Não avance sem minha autorização.

@@ -79,13 +79,25 @@ const transport=async(input,init={})=>enqueue(async()=>{
     return respond(result);
    });
   }
-  const table=/^\/rest\/v1\/(profiles|platform_admins|memberships|organizations|barbershops|permission_overrides)$/.exec(url.pathname);
+  // Only the server-side marketing adapter uses this synthetic service identity.
+  if(service && url.pathname==='/rest/v1/marketing_site' && init.method==='PATCH'){
+   await pg.query("update public.marketing_site set draft=coalesce($1,draft), published=coalesce($2,published),version=coalesce($3,version), updated_by=$4 where id='main'",[data.draft??null,data.published??null,data.version??null,data.updated_by]);
+   return respond({});
+  }
+  if(service && url.pathname==='/rest/v1/marketing_revisions' && init.method==='POST'){
+   await pg.query("insert into public.marketing_revisions(version,snapshot,published_at,actor_id) values($1,$2,$3,$4)",[data.version,data.snapshot,data.published_at,data.actor_id]);
+   return respond({});
+  }
+  if(service && url.pathname.startsWith('/storage/v1/object/upload/sign/barberos-marketing/site/') && init.method==='POST'){
+    return respond({url:url.pathname.replace('/storage/v1','')+'?token=synthetic'});
+  }
+  const table=/^\/rest\/v1\/(profiles|platform_admins|memberships|organizations|barbershops|permission_overrides|marketing_site|marketing_revisions|marketing_leads)$/.exec(url.pathname);
   if(table){
    metrics.tableCalls++;
    return await transaction(role,claims,async db=>{
     const columns=url.searchParams.get('select')||'*';if(!/^(\*|[a-z_]+(,[a-z_]+)*)$/.test(columns))throw new Error('Unsupported fixture select');
     const conditions=[];const values=[];
-    for(const [key,value]of url.searchParams){if(['select','order'].includes(key))continue;if(!/^[a-z_]+$/.test(key)||!value.startsWith('eq.'))throw new Error('Unsupported fixture filter');values.push(value.slice(3));conditions.push(`${key}=$${values.length}`);}
+    for(const [key,value]of url.searchParams){if(['select','order','limit'].includes(key))continue;if(!/^[a-z_]+$/.test(key)||!value.startsWith('eq.'))throw new Error('Unsupported fixture filter');values.push(value.slice(3));conditions.push(`${key}=$${values.length}`);}
     const ordering=url.searchParams.get('order');if(ordering&&!/^[a-z_]+\.(asc|desc)$/.test(ordering))throw new Error('Unsupported fixture order');
     return respond((await db.query(`select ${columns} from public.${table[1]}${conditions.length?' where '+conditions.join(' and '):''}${ordering?' order by '+ordering.replace('.',' '):''}`,values)).rows);
    });

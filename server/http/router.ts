@@ -19,23 +19,23 @@ export async function handle(request:Request,config?:Settings,transport:typeof f
  let cookieConfig:Settings|undefined; let clearOnFailure=false; let rotated:AuthToken|undefined;
  try{
   const path=new URL(request.url).pathname.replace(/\/$/,''); const method=request.method;
-  if(path==='/api/v1/health'&&method==='GET')return json(200,{status:'ok',stage:7,release:'1.0.0-rc.15.1-candidate'},requestId);
+  if(path==='/api/v1/health'&&method==='GET')return json(200,{status:'ok',stage:7,release:'1.0.0-rc.16'},requestId);
   if(path==='/api/v1/ready'&&method==='GET'){const cfg=config??settings();return json(200,{status:'ok',configuration:'basic-valid',database:'not-tested',origin:cfg.origin},requestId);}
   const manifest=/^\/api\/v1\/public-manifest\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);if(manifest&&manifest[1]!.length<=80&&method==='GET')return new Response(JSON.stringify(publicManifest(manifest[1]!)),{headers:{'Content-Type':'application/manifest+json','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'}});
   const marketingRoute=/^\/api\/v1\/marketing\/(page|public|sitemap|robots|admin|lead)$/.exec(path);
   if(marketingRoute){
    const action=marketingRoute[1]!;
-   if(['page','public','sitemap','robots'].includes(action)){if(method!=='GET')throw new HttpError(405,'METHOD','Método não permitido.');return marketingPublic(request,config??settings(),transport,action as 'page'|'public'|'sitemap'|'robots');}
+   if(['page','public','sitemap','robots'].includes(action)){if(method!=='GET')throw new HttpError(405,'METHOD','Método não permitido.');return await marketingPublic(request,config??settings(),transport,action as 'page'|'public'|'sitemap'|'robots');}
    if(method!=='POST')throw new HttpError(405,'METHOD','Método não permitido.');
    const cfg=config??settings();cookieConfig=cfg;
    if(request.headers.get('origin')!==cfg.origin||request.headers.get('sec-fetch-site')==='cross-site')throw forbidden();
    const data=await body(request,action==='admin'?150000:8192);
-   if(action==='lead')return marketingLead(request,cfg,transport,data);
+   if(action==='lead')return await marketingLead(request,cfg,transport,data);
    const token=readCookies(request,cfg).access;if(!token)throw unauthorized();
    const db=new Supabase(cfg,transport),c=await context(db,token,cfg.contextRpc,cfg.contextRpcV15);requireAdmin(c);
    if(c.profile.must_change_password)throw forbidden();
    if(cfg.legalGate&&c.legal?.required)throw new HttpError(428,'LEGAL_REQUIRED','Aceite os documentos vigentes.');
-   return marketingAdmin(request,cfg,transport,c.user.id,String(data.action??''),object(data.p??{}));
+   return await marketingAdmin(request,cfg,transport,c.user.id,String(data.action??''),object(data.p??{}));
   }
   const known=['/api/v1/auth/login','/api/v1/auth/session','/api/v1/auth/logout','/api/v1/auth/password','/api/v1/auth/email','/api/v1/me','/api/v1/organizations','/api/v1/units','/api/v1/admin/context','/api/v1/legal/public','/api/v1/legal/command'];
   const commandPath=/^\/api\/v1\/commands\/(home|workspace_preferences|attendance_items|checkout|benefits|business|workspace|admin|oper|page|public|owner_units|finance|commission|pos|mixed_payment|relationship|club|reports)$/.exec(path);
@@ -51,7 +51,7 @@ export async function handle(request:Request,config?:Settings,transport:typeof f
    const data=await body(request);const address=email(field(data,'email',3,254));const password=field(data,'password',1,256);
    const reservation=await reserveLogin(cfg,address,transport);let auth:AuthToken;
    try{auth=validateTokens(await db.call<AuthToken>('/auth/v1/token?grant_type=password',{method:'POST',body:{email:address,password},authFailure:true}));}
-   catch(error){const failed=error instanceof HttpError&&error.status===401;const wait=reservation?await reservation.finish(failed?'failure':'cancelled'):0;if(failed&&wait>0)throw new HttpError(429,'RATE_LIMIT','Aguarde antes de tentar novamente.',wait);throw error;}
+   catch(error){const failed=error instanceof HttpError&&error.status===401;const wait=reservation?await reservation.finish(failed?'failure':'cancelled'):0;if(failed&&wait>0)throw new HttpError(429,'RATE_LIMIT','Aguarde antes de tentar novamente.',wait);if(failed)throw new HttpError(401,'INVALID_CREDENTIALS','E-mail ou senha incorretos. Confira os dados e tente novamente.');throw error;}
    if(reservation)await reservation.finish('success');
    try{const c=await context(db,auth.access_token,cfg.contextRpc,cfg.contextRpcV15);return issueCookies(json(200,loginResult(c,cfg),requestId),auth,cfg);}catch(error){await revoke(db,auth.access_token).catch(()=>{});throw error;}
   }

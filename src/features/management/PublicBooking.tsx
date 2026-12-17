@@ -1,3 +1,4 @@
+import {statusText} from '../../../shared/rc16';
 import {DateInput} from '../../components/ui/DateInput';
 import {addCalendarDays} from '../../../shared/dates';
 import {compressPublicImage} from '../../lib/image-economy';
@@ -356,7 +357,10 @@ function BookingFlow({
         e.code !== 'IDEMPOTENCY_CONFLICT'
       ) {
         resetSlot();
+        slots.reload();
         setStage(1);
+        setError('Este horário não está mais disponível. Escolha outro horário na lista atualizada.');
+        return;
       }
       setError(e instanceof Error ? e.message : 'Falha na reserva.');
     } finally {
@@ -629,7 +633,7 @@ function BookingFlow({
                 </Button>
               )}
               {stage < 2 ? (
-                <Button
+                <Button key="next-step" type="button"
                   disabled={
                     stage === 0
                       ? !ids.length || !eligible.length
@@ -643,7 +647,7 @@ function BookingFlow({
                   Continuar <ChevronRight size={16} />
                 </Button>
               ) : (
-                <Button form="confirm-booking" type="submit" disabled={busy||slots.loading||!!slots.error||!options.some(s=>s.status==='free'&&s.starts_at===slot)}>
+                <Button key="confirm-step" form="confirm-booking" type="submit" disabled={busy||slots.loading||!!slots.error||!options.some(s=>s.status==='free'&&s.starts_at===slot)}>
                   {busy ? 'Confirmando…' : 'Confirmar reserva'}
                 </Button>
               )}
@@ -685,7 +689,7 @@ export function ManageBooking() {
               Status:{' '}
               {q.data.status === 'scheduled'
                 ? 'Confirmada'
-                : str(q.data, 'status')}
+                : statusText(q.data.status)}
             </p>
             {q.data.can_change ? (
               <>
@@ -737,6 +741,9 @@ export function ManageBooking() {
                               cmd('public', 'reschedule', {
                                 token,
                                 starts_at: s.starts_at
+                              }).catch(error=>{
+                                if(error instanceof ApiError && error.status===409)slots.reload();
+                                throw error;
                               })
                             }
                             after={() => {

@@ -1,5 +1,5 @@
-/* RC15: only immutable, same-origin public assets. API and private HTML never enter Cache Storage. */
-const CACHE = 'barberos-static-rc15-v1';
+/* RC16: only immutable, same-origin public assets. API and private HTML never enter Cache Storage. */
+const CACHE = 'barberos-static-rc16-v1';
 const MAX_BYTES = 500 * 1024 * 1024;
 const MAX_ENTRIES = 2400;
 const MAX_AGE = 90 * 24 * 60 * 60 * 1000;

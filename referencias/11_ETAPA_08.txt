@@ -1,5 +1,0 @@
-Inicie a etapa 08 — Homologação.
-
-Revise todos os requisitos, faça testes unitários, integração e fluxos ponta a ponta, auditoria de segurança/RLS, concorrência, limites, pagamentos, estornos, privacidade, mobile e PWA. Execute lint, typecheck, testes e build. Corrija regressões. Documente setup Windows, migrations, Supabase/Auth/Storage, bootstrap, Vercel, backup e testes manuais. Não declare integração real validada sem ambiente disponível.
-
-Consulte REQUIREMENTS.md, ARCHITECTURE.md, DATABASE.md, ROADMAP.md e PROGRESS.md e o código existente. Preserve todas as funcionalidades anteriores. Implemente somente esta etapa, execute testes disponíveis, atualize documentação e informe arquivos alterados, resultados reais e pendências. Se faltar infraestrutura, documente os passos manuais; não invente resultados. Não avance sem minha autorização.

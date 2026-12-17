@@ -78,7 +78,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://zjlvnsvhwrnixhmuvvau.supabase.co; frame-src 'self' https://maps.google.com https://www.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://zjlvnsvhwrnixhmuvvau.supabase.co; media-src 'self' https://zjlvnsvhwrnixhmuvvau.supabase.co; frame-src 'self' https://maps.google.com https://www.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
         }
       ]
     },

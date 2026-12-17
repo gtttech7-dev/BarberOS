@@ -35,6 +35,16 @@ export function serverCacheTime(){const current=live();return current?current.is
 export function lockLocalCache(signal=false){epoch++;grant=null;keyCache.clear();if(signal){connectChannel();broadcast?.postMessage({type:'lock'});}}
 function fromBase64Url(value:string){const binary=atob(value.replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(binary,c=>c.charCodeAt(0));}
 export async function authorizeLocalCache(next:LocalCacheGrant|undefined,userId:string){
+ let timer:ReturnType<typeof setTimeout>|undefined;
+ const work=authorizeStorage(next,userId);
+ const expected=epoch;
+ try {
+  await Promise.race([work,new Promise<void>(resolve=>{
+   timer=setTimeout(()=>{if(epoch===expected)lockLocalCache();resolve();},3500);
+  })]);
+ } finally {clearTimeout(timer);}
+}
+async function authorizeStorage(next:LocalCacheGrant|undefined,userId:string){
  const request=++epoch;grant=null;keyCache.clear();preference=getStoragePreference(userId);enabled=preference==='trusted';connectChannel();
  if(!next||preference!=='trusted'){await purgePrivateCache();return;}
  if(next.schema!==1||!/^[a-f0-9]{64}$/.test(next.scope)||!/^[a-f0-9]{64}$/.test(next.account)||!Number.isFinite(next.issuedAt)||!Number.isFinite(next.expiresAt)||next.expiresAt<=next.issuedAt||next.expiresAt-next.issuedAt>300_000||!globalThis.crypto?.subtle)return;

@@ -8,7 +8,6 @@ insert into auth.users(id,aud,role,email,email_confirmed_at,created_at,updated_a
  ('10000000-0000-0000-0000-000000000004','authenticated','authenticated','reception-b@example.invalid',now(),now(),now()),
  ('10000000-0000-0000-0000-000000000005','authenticated','authenticated','admin@example.invalid',now(),now(),now()),
  ('10000000-0000-0000-0000-000000000006','authenticated','authenticated','owner-b@example.invalid',now(),now(),now());
-insert into auth.sessions(id,user_id,created_at,updated_at) select ('20000000-0000-0000-0000-'||right(id::text,12))::uuid,id,now(),now() from auth.users where id::text like '10000000-0000-0000-0000-00000000000%';
 insert into public.profiles(id,display_name) select id,email from auth.users where id::text like '10000000-0000-0000-0000-00000000000%';
 insert into public.platform_admins(user_id) values('10000000-0000-0000-0000-000000000005');
 insert into public.organizations(id,name,multiunit_enabled) values('30000000-0000-0000-0000-000000000001','Org A',true),('30000000-0000-0000-0000-000000000002','Org B',false);
@@ -27,6 +26,7 @@ insert into public.unit_memberships(organization_id,membership_id,unit_id) value
  ('30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000003','40000000-0000-0000-0000-000000000002'),
  ('30000000-0000-0000-0000-000000000002','50000000-0000-0000-0000-000000000004','40000000-0000-0000-0000-000000000003');
 insert into public.permission_overrides(organization_id,membership_id,unit_id,permission,allowed) values('30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000003',null,'payments.receive',true),('30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000003','40000000-0000-0000-0000-000000000002','payments.receive',false);
+insert into auth.sessions(id,user_id,created_at,updated_at) select ('20000000-0000-0000-0000-'||right(id::text,12))::uuid,id,now(),now() from auth.users where id::text like '10000000-0000-0000-0000-00000000000%';
 -- Synthetic local-only fixture. Never apply to a hosted Supabase project.
 update public.organizations set name=case id when '30000000-0000-0000-0000-000000000001' then 'Barbearia Teste A' else 'Barbearia Teste B' end;
 update public.profiles set display_name=case id when '10000000-0000-0000-0000-000000000001' then 'Proprietário Teste A' when '10000000-0000-0000-0000-000000000002' then 'Gerente Teste A' when '10000000-0000-0000-0000-000000000003' then 'Barbeiro Teste A' when '10000000-0000-0000-0000-000000000005' then 'Administrador Teste' else 'Usuário Teste B' end;

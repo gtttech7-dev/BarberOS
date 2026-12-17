@@ -326,7 +326,7 @@ export async function marketingAdmin(
   }
   if (action === 'upload_sign') {
     const mime = String(data.mime ?? ''),
-      size = Number(data.size),
+      size = typeof data.size === 'number' ? data.size : NaN,
       type = mime.startsWith('image/') ? 'image' : mime.startsWith('video/') ? 'video' : '';
     const allow =
       type === 'image' ? ['image/png', 'image/jpeg', 'image/webp'] : ['video/mp4', 'video/webm'];
@@ -337,7 +337,7 @@ export async function marketingAdmin(
       size < 1 ||
       size > (type === 'image' ? 4 : 25) * 1024 * 1024
     )
-      throw error('Arquivo inválido. Imagens até 4 MB, vídeos até 25 MB.');
+      throw error('Arquivo inválido. Imagens até 4 MiB, vídeos até 25 MiB.');
     const ext =
         mime === 'image/png'
           ? 'png'
@@ -362,11 +362,15 @@ export async function marketingAdmin(
         body: JSON.stringify({ upsert: false }),
         signal: AbortSignal.timeout(15000),
       },
-    );
+    ).catch(() => {
+      throw new HttpError(503, 'UPLOAD_UNAVAILABLE', 'Falha de conexão ao solicitar autorização ao Storage. Tente novamente.');
+    });
     if (!response.ok)
-      throw new HttpError(503, 'UPLOAD_UNAVAILABLE', 'Não foi possível autorizar o upload.');
-    const obj = (await response.json()) as { url?: string; token?: string };
-    if (!obj.url)
+      throw new HttpError(503, 'UPLOAD_UNAVAILABLE', [401,403].includes(response.status)
+        ? 'O Storage recusou a autorização. Confira as permissões do editor.'
+        : 'Não foi possível autorizar o upload.');
+    const obj = (await response.json().catch(()=>null)) as { url?: string; token?: string } | null;
+    if (typeof obj?.url !== 'string' || !obj.url)
       throw new HttpError(503, 'UPLOAD_UNAVAILABLE', 'O Storage não retornou o endereço de upload.');
     const expectedPath = '/storage/v1/object/upload/sign/barberos-marketing/' + key;
     const raw = obj.url.startsWith('/object/') ? '/storage/v1' + obj.url : obj.url;

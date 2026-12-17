@@ -131,3 +131,16 @@ test('marketing route handles rejected async calls with a structured error', asy
   assert.equal(res.status, 503);
   assert.equal((await res.json()).error.code, 'MARKETING_SETUP');
 });
+
+test('RC16.1 maps every appointment state to Portuguese',()=>{
+  assert.deepEqual(['scheduled','arrived','waiting','in_service','completed','cancelled','no_show'].map(statusText),
+    ['Agendado','Chegou','Aguardando','Em atendimento','Concluído','Cancelado','Faltou']);
+});
+test('RC16.1 a failed signing request gives a safe error and no upload',async()=>{
+  const signWith=(answer:()=>Promise<Response>)=>marketingAdmin(new Request(cfg.origin),cfg,
+    async input=>String(input).includes('marketing_site')?Response.json([{}]):answer(),
+    'test','upload_sign',{mime:'image/png',size:256});
+  await assert.rejects(signWith(async()=>{throw new TypeError('Failed to fetch');}),/Falha de conexão/);
+  await assert.rejects(signWith(async()=>new Response(null,{status:403})),/recusou/);
+  await assert.rejects(signWith(async()=>new Response('not-json')),/não retornou/);
+});

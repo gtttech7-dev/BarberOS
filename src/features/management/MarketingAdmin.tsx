@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { api } from '../../lib/api';
+import { api, privateSignal } from '../../lib/api';
 import {
   DEFAULT_MARKETING,
   marketingQuote,
@@ -1024,7 +1024,7 @@ export function MarketingAdmin() {
           {tab === 'media' && (
             <Card title="Galeria de fotos e vídeos">
               <p>
-                Imagens até 4 MB, vídeos MP4/WebM até 25 MB ou links do YouTube. O upload utiliza o
+                Imagens JPEG, PNG ou WebP até 4 MiB, vídeos MP4/WebM até 25 MiB ou links do YouTube. O upload utiliza o
                 Storage já conectado ao projeto.
               </p>
               <Field label="Enviar arquivo">
@@ -1045,7 +1045,7 @@ export function MarketingAdmin() {
                         p: { mime: file.type, size: file.size },
                       });
                       const res = await fetch(signed.signedUrl, {
-                        signal: AbortSignal.timeout(90000),
+                        signal: AbortSignal.any([privateSignal(),AbortSignal.timeout(90000)]),
                         credentials: 'omit',
                         redirect: 'error',
                         method: 'PUT',

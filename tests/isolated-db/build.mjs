@@ -50,6 +50,8 @@ try {
  await writeFile(path.join(out,'baseline.dump'),new Uint8Array(await (await pg.dumpDataDir()).arrayBuffer()));
  await writeFile(path.join(out,'baseline-manifest.json'),JSON.stringify({fingerprint:sources.fingerprint,migrations:sources.files,synthetic:true},null,2));
  console.log('BASELINE_SAVED');
+ // The historical tests must exercise the new authorization predicate as well.
+ if(runTests)await pg.exec(await readFile(path.join(root,'supabase/migrations/20261217181000_rc161_session_generation.sql'),'utf8'));
  if(runTests)for(const file of ['01_isolation.sql','02_rc2_structure.sql','03_rc7_reconcile_readonly.sql']){
   try{const r=await pg.exec(await readFile(path.join(root,'supabase/tests',file),'utf8'));const evidence=r.flatMap(x=>x.rows).filter(row=>!Object.hasOwn(row,'set_config'));console.log('PASS test',file,JSON.stringify(evidence));results.push({file,status:'pass',evidence});}catch(e){console.log('FAIL test',file,e.message,e.code,e.where);results.push({file,status:'fail',message:e.message,code:e.code,where:e.where});await pg.exec('rollback;reset role');}
  }

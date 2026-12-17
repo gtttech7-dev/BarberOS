@@ -16,7 +16,7 @@ function useLegalData(publicOnly=false,enabled=true){
 }
 export function LegalPublic(){const {kind='terms'}=useParams();const q=useLegalData(true);const identity=obj(q.data?.identity);const d=rows(q.data??undefined,'documents').find(x=>x.kind===kind);return <main className="legal-page"><Brand/><h1>{titles[kind]??'Documentos legais'}</h1><LegalLinks/>{q.error&&<Alert>{q.error}</Alert>}{!q.data&&!q.error&&<p role="status">Carregando…</p>}{q.data&&(d?<><p className="muted">Versão {str(d,'version')} · vigência {formatDateBR(d.effective_on)}</p><article className="legal-content">{str(d,'content')}</article></>:<Empty>Documento ainda não publicado. Solicite informações ao responsável pela plataforma.</Empty>)}{str(identity,'legal_name')&&<Panel title="Responsável"><p>{str(identity,'legal_name')} {str(identity,'document_number')}</p><p>{str(identity,'address')}</p><p>Privacidade: {str(identity,'privacy_contact')}</p></Panel>}<Link to="/login">Voltar ao acesso</Link></main>}
 export function LegalGate({children}:{children:ReactNode}){
- const {session,logout,refresh}=useAuth();const summary=session?.context.legal;
+ const {session,logout,refresh,refreshAfterConsent}=useAuth();const summary=session?.context.legal;
  const passwordSetup=session?.context.profile.must_change_password===true;
  const [revalidationRequired,setRevalidationRequired]=useState(false);
  const q=useLegalData(false,!passwordSetup&&(revalidationRequired||!summary||summary.required));
@@ -25,7 +25,7 @@ export function LegalGate({children}:{children:ReactNode}){
  const docs=rows(q.data??undefined,'documents');
  const documentRevision=summary?.revision??docs.map(d=>str(d,'id')).join('|');
  useEffect(()=>{setTerms(false);setPrivacy(false);setCookies(false);setPersist(false);setError('');},[documentRevision]);
- const accepted=async(e:FormEvent)=>{e.preventDefault();setBusy(true);setError('');try{await legal('accept',{terms,privacy,cookies,document_ids:docs.map(d=>d.id)});if(session)setStoragePreference(session.context.user.id,persist?'trusted':'disabled');await refresh();q.reload();}catch(e){setError(e instanceof Error?e.message:'Falha ao registrar confirmação.');q.reload();setTerms(false);setPrivacy(false);setCookies(false)}finally{setBusy(false)}};
+ const accepted=async(e:FormEvent)=>{e.preventDefault();setBusy(true);setError('');try{await legal('accept',{terms,privacy,cookies,document_ids:docs.map(d=>d.id)});if(session)setStoragePreference(session.context.user.id,persist?'trusted':'disabled');await refreshAfterConsent();q.reload();}catch(e){setError(e instanceof Error?e.message:'Falha ao registrar confirmação.');q.reload();setTerms(false);setPrivacy(false);setCookies(false)}finally{setBusy(false)}};
  // Guard already restricts this user to the password-change route. No operational
  // API or persistent cache is unlocked by this narrowly scoped UI exception.
  if(passwordSetup)return <>{children}</>;

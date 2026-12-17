@@ -47,6 +47,22 @@ const transport=async(input,init={})=>enqueue(async()=>{
    const token=makeToken(user,id);const refresh='fixture-'+randomUUID();tokens.set(token,{user,session:id,refresh});refreshes.set(refresh,token);
    return respond({access_token:token,refresh_token:refresh,expires_in:3600,user:{id:user.id,email:user.email}});
   }
+  // Loopback-only Auth adapter. No password or credential goes into the DB.
+  if(service && url.pathname==='/auth/v1/admin/users' && init.method==='POST'){
+   if(!data.email?.endsWith('@example.invalid'))return respond({},400);
+   if((await pg.query('select id from auth.users where email=$1',[data.email])).rows.length)return respond({},422);
+   const id=randomUUID();
+   await pg.query("insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,role,aud) values($1,$2,now(),$3,'authenticated','authenticated')",[id,data.email,data.app_metadata??{}]);
+   passwords.set(id,data.password);
+   return respond({id});
+  }
+  if(service && url.pathname.startsWith('/auth/v1/admin/users/') && init.method==='DELETE'){
+   const id=url.pathname.split('/').pop();
+   if(!passwords.has(id))return respond({},404);
+   await pg.query('delete from auth.users where id=$1',[id]);
+   passwords.delete(id);
+   return respond({});
+  }
   if(!session)return respond({error:'invalid_token'},401);
   const exists=(await pg.query('select 1 from auth.sessions where id=$1',[session.session])).rows.length;
   if(!exists)return respond({error:'invalid_token'},401);

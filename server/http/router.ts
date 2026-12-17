@@ -8,7 +8,7 @@ import {settings,Supabase} from '../integrations/supabase.ts';
 import type {Settings} from '../integrations/supabase.ts';
 import {loginResult} from '../auth/local-cache.ts';
 import {reserveLogin} from '../auth/login-limit.ts';
-import {readCookies,issueCookies,clearCookies,validateTokens,type AuthToken} from '../auth/session.ts';
+import {pendingRevocation,rememberRevocation,readCookies,issueCookies,clearCookies,validateTokens,type AuthToken} from '../auth/session.ts';
 const json=(status:number,data:unknown,requestId:string)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Request-Id':requestId,'Referrer-Policy':'no-referrer'}});
 async function body(request:Request,maxBytes=8192){if(!request.headers.get('content-type')?.toLowerCase().startsWith('application/json'))throw new HttpError(415,'CONTENT_TYPE','Envie JSON.');const reader=request.body?.getReader();if(!reader)throw new HttpError(400,'INVALID_BODY','Dados inválidos.');const decoder=new TextDecoder();let bytes=0;let raw='';while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>maxBytes){await reader.cancel();throw new HttpError(413,'TOO_LARGE','Dados acima do limite.');}raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode();try{return object(JSON.parse(raw));}catch{throw new HttpError(400,'INVALID_BODY','Dados inválidos.');}}
 const isAuthError=(e:unknown)=>e instanceof HttpError&&e.status===401;
@@ -19,7 +19,7 @@ export async function handle(request:Request,config?:Settings,transport:typeof f
  let cookieConfig:Settings|undefined; let clearOnFailure=false; let rotated:AuthToken|undefined;
  try{
   const path=new URL(request.url).pathname.replace(/\/$/,''); const method=request.method;
-  if(path==='/api/v1/health'&&method==='GET')return json(200,{status:'ok',stage:7,release:'1.0.0-rc.16'},requestId);
+  if(path==='/api/v1/health'&&method==='GET')return json(200,{status:'ok',stage:7,release:'1.0.0-rc.16.1'},requestId);
   if(path==='/api/v1/ready'&&method==='GET'){const cfg=config??settings();return json(200,{status:'ok',configuration:'basic-valid',database:'not-tested',origin:cfg.origin},requestId);}
   const manifest=/^\/api\/v1\/public-manifest\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);if(manifest&&manifest[1]!.length<=80&&method==='GET')return new Response(JSON.stringify(publicManifest(manifest[1]!)),{headers:{'Content-Type':'application/manifest+json','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'}});
   const marketingRoute=/^\/api\/v1\/marketing\/(page|public|sitemap|robots|admin|lead)$/.exec(path);
@@ -47,6 +47,10 @@ export async function handle(request:Request,config?:Settings,transport:typeof f
   if(path==='/api/v1/legal/public')return json(200,await db.call('/rest/v1/rpc/barberos_legal_public',{method:'POST',body:{}}),requestId);
   if(commandPath?.[1]==='public')return json(200,await publicCommand(await body(request),request,cfg,transport),requestId);
   // Credentials are accepted only from host-only HttpOnly cookies; no JS bearer fallback.
+  if(path==='/api/v1/auth/login'||path==='/api/v1/auth/session'){
+   const pending=pendingRevocation(request,cfg);
+   if(pending.access||pending.refresh)throw new HttpError(409,'LOGOUT_REVOCATION','Conclua o encerramento da sessão anterior.');
+  }
   if(path==='/api/v1/auth/login'){
    const data=await body(request);const address=email(field(data,'email',3,254));const password=field(data,'password',1,256);
    const reservation=await reserveLogin(cfg,address,transport);let auth:AuthToken;
@@ -57,13 +61,29 @@ export async function handle(request:Request,config?:Settings,transport:typeof f
   }
   if(path==='/api/v1/auth/logout'){
    await body(request); clearOnFailure=true;
-   const cookies=readCookies(request,cfg);
-   let token=cookies.access;
+   const current=readCookies(request,cfg), pending=pendingRevocation(request,cfg);
+   const retry=!!(pending.access||pending.refresh);
+   let {access,refresh}=retry?pending:current;
+   const ended=(revoked:boolean)=>{
+    const response=clearCookies(json(200,{ok:true,revoked},requestId),cfg);
+    return retry?rememberRevocation(response,cfg):response;
+   };
    try{
-    if(token){try{await revoke(db,token);return clearCookies(json(200,{ok:true},requestId),cfg);}catch(e){if(!isAuthError(e))throw e;}}
-    if(cookies.refresh){token=(await rotate(db,cookies.refresh)).access_token;await revoke(db,token);}
-    return clearCookies(json(200,{ok:true},requestId),cfg);
-   }catch(e){if(isAuthError(e))return clearCookies(json(200,{ok:true},requestId),cfg);return clearCookies(json(503,{error:{code:'LOGOUT_REVOCATION',message:'Cookies removidos, mas a revogação no servidor não foi confirmada.'}},requestId),cfg);}
+    if(access){
+     try{await revoke(db,access);return ended(true);}
+     catch(e){if(!isAuthError(e))throw e;}
+    }
+    if(!refresh)return ended(false);
+    const fresh=await rotate(db,refresh);
+    access=fresh.access_token;
+    refresh=fresh.refresh_token;
+    await revoke(db,access);
+    return ended(true);
+   }catch(e){
+    if(isAuthError(e))return ended(false);
+    const failure=json(503,{error:{code:'LOGOUT_REVOCATION',message:'Acesso bloqueado. O servidor ainda não confirmou o encerramento. Tente novamente.'}},requestId);
+    return rememberRevocation(clearCookies(failure,cfg),cfg,access,refresh);
+   }
   }
   if(path==='/api/v1/auth/session'){
    await body(request);clearOnFailure=true;
@@ -77,7 +97,11 @@ export async function handle(request:Request,config?:Settings,transport:typeof f
   const token=readCookies(request,cfg).access;
   if(!token)throw unauthorized();
   if(path==='/api/v1/legal/command'){const data=await body(request,150000);const action=field(data,'action',1,40);if(!['status','accept','request_list','request_create','admin_list','identity_save','document_save','publish','request_update'].includes(action))throw new HttpError(400,'INVALID_ACTION','Operação inválida.');return json(200,await db.call('/rest/v1/rpc/barberos_legal',{method:'POST',token,body:{action,p:object(data.p??{})}}),requestId);}
-  const c=await context(db,token,cfg.contextRpc,cfg.contextRpcV15);
+  const c=await context(db,token,cfg.contextRpc,cfg.contextRpcV15).catch(error=>{
+   if(error instanceof HttpError && error.status===403)
+    throw new HttpError(403,'SESSION_INVALID','Acesso interrompido. Entre novamente para validar sua conta.');
+   throw error;
+  });
   if(cfg.legalGate&& !path.startsWith('/api/v1/auth/')){const legal=c.legal??await db.call<{required:boolean}>('/rest/v1/rpc/barberos_legal',{method:'POST',token,body:{action:'gate',p:{}}});if(legal.required)throw new HttpError(428,'LEGAL_REQUIRED','Leia e aceite os documentos vigentes antes de continuar.');}
   if(commandPath){const domain=commandPath[1] as 'home'|'workspace_preferences'|'attendance_items'|'checkout'|'benefits'|'business'|'workspace'|'admin'|'oper'|'page'|'owner_units'|'finance'|'commission'|'pos'|'mixed_payment'|'relationship'|'club'|'reports';return json(200,await privateCommand(domain,await body(request,domain==='page'?1400000:domain==='admin'?65536:domain==='business'?32768:8192),c,db,token,cfg,transport),requestId);}
   if(path==='/api/v1/me')return json(200,c,requestId);

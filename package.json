@@ -1,6 +1,6 @@
 {
   "name": "barberos",
-  "version": "1.0.0-rc.16",
+  "version": "1.0.0-rc.16.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -20,13 +20,14 @@
     "build:api": "tsc -p tsconfig.server.json",
     "verify:deploy": "node --experimental-strip-types scripts/verify-deploy.ts",
     "vercel-build": "npm run build",
-    "test:sql": "node tests/isolated-db/build.mjs && node tests/isolated-db/rc15-tests.mjs && node --experimental-strip-types tests/isolated-db/http-smoke.mjs && node tests/isolated-db/rc16.mjs",
+    "test:sql": "node tests/isolated-db/build.mjs && node tests/isolated-db/rc15-tests.mjs && node --experimental-strip-types tests/isolated-db/http-smoke.mjs && node tests/isolated-db/rc16.mjs && node tests/isolated-db/rc161.mjs",
     "test:browser": "node --experimental-strip-types tests/browser/rc15-app.mjs",
     "test:storage": "node tests/browser/rc15-storage.mjs",
     "demo:rc15": "node scripts/demo-rc15.mjs",
     "test:resilience": "node tests/browser/rc15-resilience.mjs",
     "test:dates": "node tests/browser/rc15-dates.mjs",
     "test:access": "node --experimental-strip-types tests/browser/rc15-access.mjs",
+    "test:rc161": "node --experimental-strip-types tests/browser/rc161.mjs",
     "test:rc16": "node --experimental-strip-types tests/browser/rc16.mjs"
   },
   "dependencies": {

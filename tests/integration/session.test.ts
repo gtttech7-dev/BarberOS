@@ -12,7 +12,20 @@ test('revoked refresh clears both cookies',async()=>{const {transport}=upstream(
 test('transient refresh failure does not erase cookies',async()=>{const {transport}=upstream('offline');const r=await handle(req('/auth/session',refresh),config,transport);assert.equal(r.status,503);assert.equal(r.headers.getSetCookie().length,0)});
 test('rotated token preserved if context lookup fails temporarily',async()=>{const {transport}=upstream('contextOffline');const r=await handle(req('/auth/session',refresh),config,transport);assert.equal(r.status,503);assert.match(r.headers.getSetCookie()[1]??'',/new-refresh/)});
 test('logout with expired access rotates then revokes and clears',async()=>{const {transport,calls}=upstream();const r=await handle(req('/auth/logout',expired),config,transport);assert.equal(r.status,200);assert.ok(calls.includes('/auth/v1/token?grant_type=refresh_token'));assert.equal(calls.at(-1),'/auth/v1/logout?scope=local');assert.ok(r.headers.getSetCookie().every(c=>c.includes('Max-Age=0')))});
-test('logout upstream failure clears cookies and reports revocation pending',async()=>{const {transport}=upstream('offline');const r=await handle(req('/auth/logout',valid),config,transport);assert.equal(r.status,503);assert.equal((await r.json()).error.code,'LOGOUT_REVOCATION');assert.equal(r.headers.getSetCookie().length,2)});
+test('logout upstream failure clears cookies and reports revocation pending',async()=>{const {transport}=upstream('offline');const r=await handle(req('/auth/logout',valid),config,transport);assert.equal(r.status,503);assert.equal((await r.json()).error.code,'LOGOUT_REVOCATION');const all=r.headers.getSetCookie();
+ assert.equal(all.filter(x=>x.includes('Max-Age=0')).length,2);
+ const pending=all.filter(x=>x.includes('Max-Age=600'));
+ assert.equal(pending.length,2);
+ assert.ok(pending.every(x=>x.includes('HttpOnly')&&x.includes('SameSite=Strict')&&x.includes('Secure')));
+ const cookie=pending.map(x=>x.split(';')[0]).join('; ');
+ const retry=upstream();
+ assert.equal((await handle(req('/auth/session',cookie),config,retry.transport)).status,409);
+ assert.equal((await handle(req('/me',cookie,config.origin,'GET'),config,retry.transport)).status,401);
+ const result=await handle(req('/auth/logout',cookie),config,retry.transport);
+ assert.equal((await result.json()).revoked,true);
+ assert.equal(retry.calls.at(-1),'/auth/v1/logout?scope=local');
+ assert.ok(result.headers.getSetCookie().every(x=>x.includes('Max-Age=0')));
+});
 test('cross-origin session refresh and logout rejected without clearing cookies',async()=>{const {transport,calls}=upstream();for(const p of ['/auth/session','/auth/logout']){const r=await handle(req(p,valid,'https://evil.invalid'),config,transport);assert.equal(r.status,403);assert.equal(r.headers.getSetCookie().length,0)}assert.equal(calls.length,0)});
 test('duplicate credential cookie rejected',async()=>{const {transport,calls}=upstream();const r=await handle(req('/auth/session',valid+'; __Host-barberos_access=other'),config,transport);assert.equal(r.status,401);assert.equal(calls.length,0)});
 test('bearer alone is no longer accepted by browser API',async()=>{const {transport,calls}=upstream();const r=await handle(new Request(config.origin+'/api/v1/me',{headers:{Authorization:'Bearer new-access'}}),config,transport);assert.equal(r.status,401);assert.equal(calls.length,0)});
@@ -22,3 +35,16 @@ test('revoked membership during restoration clears cookies without exposing cont
 test('HTTP adapter emits separate Set-Cookie headers over an actual local HTTP socket',async()=>{const {createNodeAdapter}=await import('../../server/http/node-adapter.ts');const {createServer}=await import('node:http');const {transport}=upstream();const server=createServer(createNodeAdapter(request=>handle(request,config,transport)));await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});try{const address=server.address();assert.ok(address&&typeof address==='object');const response=await fetch(`http://127.0.0.1:${address.port}/api/v1/auth/session`,{method:'POST',headers:{Cookie:refresh,Origin:config.origin,'Content-Type':'application/json'},body:'{}'});assert.equal(response.status,200);assert.equal(response.headers.getSetCookie().length,2);assert.match(response.headers.getSetCookie()[0]??'',/^__Host-barberos_access=/);assert.match(response.headers.getSetCookie()[1]??'',/^__Host-barberos_refresh=/);}finally{server.closeAllConnections();await new Promise<void>((resolve,reject)=>server.close(err=>err?reject(err):resolve()));}});
 test('password replacement rejects >72 UTF-8 bytes before reauthentication',async()=>{const {transport,calls}=upstream();const r=await handle(req('/auth/password',valid,config.origin,'POST',{currentPassword:'abc',newPassword:'é'.repeat(40)}),config,transport);assert.equal(r.status,400);assert.ok(!calls.some(c=>c.includes('grant_type=password')))});
 test('rotation survives temporary context throttling without exposing credentials',async()=>{const {transport:base}=upstream();const transport:typeof fetch=async(input,init)=>String(input).includes('/rest/v1/profiles?')?Response.json({}, {status:429}):base(input,init);const r=await handle(req('/auth/session',refresh),config,transport);assert.equal(r.status,429);assert.match(r.headers.getSetCookie()[1]??'',/new-refresh/);assert.doesNotMatch(await r.text(),/new-refresh/)});
+
+test('a locally absent session never reports confirmed remote revocation',async()=>{
+ const {transport,calls}=upstream();
+ const result=await handle(req('/auth/logout'),config,transport);
+ assert.deepEqual(await result.json(),{ok:true,revoked:false});
+ assert.deepEqual(calls,[]);
+});
+test('an invalid refresh is not reported as confirmed revocation',async()=>{
+ const {transport}=upstream('revoked');
+ const result=await handle(req('/auth/logout',expired),config,transport);
+ assert.equal((await result.json()).revoked,false);
+ assert.ok(result.headers.getSetCookie().every(x=>x.includes('Max-Age=0')));
+});

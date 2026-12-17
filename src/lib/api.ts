@@ -16,19 +16,64 @@ export function isAbortError(error: unknown): boolean {
 }
 // Serialize credential operations in this tab and across tabs on secure contexts (Web Locks).
 let pending: Promise<unknown> = Promise.resolve();
-export function sessionLock<T>(operation: () => Promise<T>): Promise<T> {
-  const run = () =>
-    typeof navigator !== 'undefined' && navigator.locks
-      ? navigator.locks.request('barberos-session-v2', operation)
-      : operation();
+export function sessionLock<T>(operation: () => Promise<T>, logout = false): Promise<T> {
+  // A frozen tab can hold a Web Lock past the lifetime of a fetch. Cancel
+  // the queued request before falling back, so it can never execute twice.
+  const deadline = AbortSignal.timeout(logout ? 1500 : 8000);
+  const timeout = new ApiError(503, 'Outra aba está atualizando o acesso. Tente novamente.');
+  let started = false;
+  const start = () => {
+    if (deadline.aborted) throw timeout;
+    started = true;
+    return operation();
+  };
+  const run = async () => {
+    if (deadline.aborted) throw timeout;
+    if (typeof navigator === 'undefined' || !navigator.locks) return start();
+    try {
+      return await navigator.locks.request('barberos-session-v2', { signal: deadline }, start);
+    } catch (error) {
+      if (!started && deadline.aborted) throw timeout;
+      if (!started && error instanceof DOMException && error.name === 'SecurityError') return start();
+      throw error;
+    }
+  };
   const next = pending.then(run, run);
   pending = next.catch(() => {});
-  return next;
+  return new Promise<T>((resolve, reject) => {
+    const expire = () => {
+      if (!started) {
+        if (logout) resolve(operation());
+        else reject(timeout);
+      }
+    };
+    deadline.addEventListener('abort', expire, { once: true });
+    next.then(resolve, reject).finally(() => deadline.removeEventListener('abort', expire));
+  });
+}
+let privateAccess = new AbortController();
+export function cancelPrivateRequests() {
+  const previous = privateAccess;
+  privateAccess = new AbortController();
+  previous.abort();
+}
+export function privateSignal() {
+  return privateAccess.signal;
 }
 export async function api<T>(path: string, data?: unknown, signal?: AbortSignal): Promise<T> {
-  // Credentials and editor requests must release the UI even when the network hangs.
-  if (!signal && (path.startsWith('/auth/') || path === '/marketing/admin'))
-    signal = AbortSignal.timeout(25000);
+  const privateRoute =
+    !path.startsWith('/commands/public') &&
+    path !== '/legal/public' &&
+    !['/marketing/public', '/marketing/lead'].includes(path);
+  const bound = privateRoute && !['/auth/logout', '/auth/login'].includes(path);
+  const signals = signal ? [signal] : [];
+  const lifetime = bound ? privateSignal() : undefined;
+  // Never interrupt an already submitted command on a read cancellation.
+  // A session change still invalidates its result before any caller can use it.
+  if (lifetime && (!path.startsWith('/commands/') || signal)) signals.push(lifetime);
+  if (path.startsWith('/auth/') || path === '/marketing/admin')
+    signals.push(AbortSignal.timeout(25000));
+  if (signals.length) signal = AbortSignal.any(signals);
   let response: Response;
   try {
     response = await fetch('/api/v1' + path, {
@@ -41,7 +86,10 @@ export async function api<T>(path: string, data?: unknown, signal?: AbortSignal)
     });
   } catch (error) {
     if (signal?.reason?.name === 'TimeoutError')
-      throw new ApiError(504, 'O servidor demorou para responder. Confira a conexão e tente novamente.');
+      throw new ApiError(
+        504,
+        'O servidor demorou para responder. Confira a conexão e tente novamente.',
+      );
     if (error instanceof TypeError && path.startsWith('/auth/'))
       throw new ApiError(503, 'Sem comunicação com o servidor. Confira a conexão e tente novamente.');
     if (error instanceof TypeError && !signal?.aborted)
@@ -53,7 +101,8 @@ export async function api<T>(path: string, data?: unknown, signal?: AbortSignal)
   }
   // Read the error before invalidation aborts shared reads. If the body was
   // already cancelled, a known denial still takes precedence over cancellation.
-  const privateRoute = !path.startsWith('/commands/public') && path !== '/legal/public';
+  lifetime?.throwIfAborted();
+  signal?.throwIfAborted();
   const denial = privateRoute && [401, 403, 428].includes(response.status);
   const result = await response.json().catch((error) => {
     if (!denial) {
@@ -62,6 +111,8 @@ export async function api<T>(path: string, data?: unknown, signal?: AbortSignal)
     }
     return null;
   });
+  lifetime?.throwIfAborted();
+  if (!denial) signal?.throwIfAborted();
   if (!response.ok) {
     const error = new ApiError(
       response.status,
@@ -73,7 +124,7 @@ export async function api<T>(path: string, data?: unknown, signal?: AbortSignal)
     if (
       privateRoute &&
       !path.startsWith('/auth/') &&
-      response.status === 401 &&
+      (response.status === 401 || error.code === 'SESSION_INVALID') &&
       typeof window !== 'undefined'
     )
       window.dispatchEvent(new Event('barberos-session-invalid'));

@@ -1,1 +1,11 @@
-{"name":"BarberOS V1.0 RC16 — Estabilização Comercial","version":"1.0.0-rc.16","date":"2026-12-17","status":"candidate","commercial_approval":false,"new_migrations":[]}
+{
+  "name": "BarberOS V1.0 RC16.1",
+  "version": "1.0.0-rc.16.1",
+  "date": "2026-12-17",
+  "status": "candidate",
+  "commercial_approval": false,
+  "new_migrations": [
+    "20261217181000_rc161_session_generation.sql",
+    "20261217181100_rc161_discount.sql"
+  ]
+}

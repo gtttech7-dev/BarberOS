@@ -398,6 +398,7 @@ try {
       if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers });
       if (r.request().method() !== 'PUT') return r.abort();
       uploads++;
+      if (uploads === 4) return r.abort();
       return r.fulfill({ status: uploads === 3 ? 403 : 200, headers, body: '{}' });
     });
     for (const [name, mimeType] of [
@@ -405,21 +406,33 @@ try {
       ['dois.mp4', 'video/mp4'],
       ['tres.webp', 'image/webp'],
       ['quatro.txt', 'text/plain'],
+      ['interrompido.png', 'image/png'],
     ]) {
       await file.setInputFiles({ name, mimeType, buffer: Buffer.from('synthetic-only') });
       if (['um.png', 'dois.mp4'].includes(name)) await admin.getByText(/Upload concluído/).waitFor();
       await file.waitFor();
       await admin.waitForFunction(() => !document.querySelector('input[type=file]').disabled);
       if (name === 'tres.webp') await admin.getByText(/recusada ou expirada/).waitFor();
+      if (name === 'interrompido.png') await admin.getByText(/Falha de conexão no envio/).waitFor();
       if (name === 'quatro.txt') await admin.getByText(/Arquivo inválido/).waitFor();
     }
-    assert.equal(uploads, 3);
+    assert.equal(uploads, 4);
+    for (const [mimeType,mib] of [['image/jpeg',4],['image/png',4],['image/webp',4],['video/mp4',25],['video/webm',25]]) {
+      const size=mib*1024*1024;
+      const before=uploads;
+      await file.setInputFiles({name:'acima',mimeType,buffer:Buffer.alloc(size+1)});
+      await admin.getByText(/Arquivo inválido/).waitFor();
+      assert.equal(uploads,before);
+      await file.setInputFiles({name:'limite',mimeType,buffer:Buffer.alloc(size)});
+      await admin.getByText(/Upload concluído/).waitFor();
+      assert.equal(uploads,before+1);
+    }
     await button(admin, 'Salvar rascunho').click();
     await admin.getByText('Alteração salva.', { exact: true }).waitFor();
     const draft = (await api(admin, 'marketing/admin', 'get')).draft;
     assert.deepEqual(
-      draft.media.slice(-2).map((m) => m.type),
-      ['image', 'video'],
+      draft.media.slice(-7).map((m) => m.type),
+      ['image','video','image','image','image','video','video'],
     );
   });
   await test('no uncaught exceptions', async () => assert.deepEqual(pageErrors, []));

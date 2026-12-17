@@ -7,7 +7,6 @@ insert into auth.users(id,aud,role,email,email_confirmed_at,created_at,updated_a
  ('10000000-0000-0000-0000-000000000004','authenticated','authenticated','reception-b@example.invalid',now(),now(),now()),
  ('10000000-0000-0000-0000-000000000005','authenticated','authenticated','admin@example.invalid',now(),now(),now()),
  ('10000000-0000-0000-0000-000000000006','authenticated','authenticated','owner-b@example.invalid',now(),now(),now());
-insert into auth.sessions(id,user_id,created_at,updated_at) select ('20000000-0000-0000-0000-'||right(id::text,12))::uuid,id,now(),now() from auth.users where id::text like '10000000-0000-0000-0000-00000000000%';
 insert into public.profiles(id,display_name) select id,email from auth.users where id::text like '10000000-0000-0000-0000-00000000000%';
 insert into public.platform_admins(user_id) values('10000000-0000-0000-0000-000000000005');
 insert into public.organizations(id,name,multiunit_enabled) values('30000000-0000-0000-0000-000000000001','Org A',true),('30000000-0000-0000-0000-000000000002','Org B',false);
@@ -26,6 +25,7 @@ insert into public.unit_memberships(organization_id,membership_id,unit_id) value
  ('30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000003','40000000-0000-0000-0000-000000000002'),
  ('30000000-0000-0000-0000-000000000002','50000000-0000-0000-0000-000000000004','40000000-0000-0000-0000-000000000003');
 insert into public.permission_overrides(organization_id,membership_id,unit_id,permission,allowed) values('30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000003',null,'payments.receive',true),('30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000003','40000000-0000-0000-0000-000000000002','payments.receive',false);
+insert into auth.sessions(id,user_id,created_at,updated_at) select ('20000000-0000-0000-0000-'||right(id::text,12))::uuid,id,now(),now() from auth.users where id::text like '10000000-0000-0000-0000-00000000000%';
 -- Operational exclusion and commercial limits. Fixtures are rolled back.
 do $$ declare a uuid; st timestamptz:=date_trunc('hour',now())+interval '1 day'; o uuid:='30000000-0000-0000-0000-000000000001'; u1 uuid:='40000000-0000-0000-0000-000000000001'; u2 uuid:='40000000-0000-0000-0000-000000000002'; m uuid:='50000000-0000-0000-0000-000000000003'; m2 uuid:='50000000-0000-0000-0000-000000000002'; begin
  update public.saas_subscriptions set unit_limit=2 where organization_id=o;

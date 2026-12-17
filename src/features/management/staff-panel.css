@@ -1,0 +1,130 @@
+.staff-panel {
+  position: relative;
+  min-width: 0;
+  scroll-margin-top: 6rem;
+}
+.staff-panel .form-panel > header {
+  padding-inline-end: 3rem;
+}
+.staff-panel .staff-close {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  z-index: 1;
+  min-width: 44px;
+  min-height: 44px;
+}
+.staff-panel .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.staff-panel :is(input, select, fieldset, .form-block, .fields-grid, .form-section) {
+  max-width: 100%;
+  min-width: 0;
+}
+#staff-toggle {
+  min-height: 44px;
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .page-heading:has(#staff-toggle) {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #staff-toggle,
+  .staff-panel .form-actions .btn {
+    width: 100%;
+  }
+  .staff-panel .fields-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .staff-panel :is(.form-actions, .inline-actions) {
+    flex-wrap: wrap;
+  }
+  .staff-panel .btn:not(.icon-btn) {
+    white-space: normal;
+    height: auto;
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .staff-panel {
+    animation: staff-open 150ms ease-out;
+  }
+  @keyframes staff-open {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+}
+
+/* Keep all employee fields and actions reachable without sideways scrolling. */
+.staff-list td {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+  .staff-list .table-wrap {
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+  .staff-list :is(table, tbody, tr, td) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .staff-list thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .staff-list tbody {
+    display: grid;
+    gap: 14px;
+  }
+  .staff-list tr {
+    border: 1px solid var(--border, #72809955);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .staff-list td[data-label] {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
+    padding: 6px 0;
+    border: 0;
+    text-align: left;
+  }
+  .staff-list td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0.78;
+  }
+  .staff-list td[data-label='Ações'] {
+    display: block;
+    padding: 8px 0 0;
+  }
+  .staff-list td[data-label='Ações']:empty,
+  .staff-list td[data-label='Ações']::before {
+    display: none;
+  }
+  .staff-list .inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+  .staff-list .inline-actions .btn {
+    min-height: 44px;
+    white-space: normal;
+  }
+}

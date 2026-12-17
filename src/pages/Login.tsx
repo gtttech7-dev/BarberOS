@@ -31,7 +31,7 @@ export function Login() {
       navigate(c.admin ? '/admin' : '/app', { replace: true });
     } catch (e) {
       if(e instanceof ApiError&&e.status===429&&e.retryAfter!==undefined&&e.retryAfter>0){setRemaining(e.retryAfter);setBlockedUntil(Date.now()+e.retryAfter*1000);}
-      setError(e instanceof Error ? e.message : 'Falha de acesso.');
+      setError(e instanceof ApiError ? e.message : 'A tentativa de acesso foi interrompida. Confira a conexão e tente novamente.');
     } finally {
       setBusy(false);
     }
